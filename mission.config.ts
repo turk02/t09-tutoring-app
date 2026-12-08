@@ -24,26 +24,26 @@ export interface MissionConfig {
 }
 
 export const mission: MissionConfig = {
-  appName: "Learning Mission",
-  tagline: "Practice built around one learner, from what they're studying.",
+  appName: "Speaking Teen: A Parent’s Guide",
+  tagline: "",
   learner: {
-    name: "Alex",
-    persona: "a 3rd grader who gets discouraged by long worksheets",
-    goal: "feel confident on next week's quiz",
+    name: "Sam",
+    persona: "a parent of a teenager who wants to communicate with care",
+    goal: "I want to strengthen our bond and pass on values that matter",
   },
-  topic: "place value",
-  level: "beginner",
+  topic: "Communication strategies with my teenager",
+  level: "intermediate",
   material: {
     kinds: ["text", "photo", "pdf"],
-    prompt: "What is Alex studying?",
-    examples: "e.g. class notes, a textbook page, or a photo of a worksheet about place value",
+    prompt: "Paste notes or a link",
+    examples: "Add a situation or notes you’d like to explore with your teenager…",
   },
   practice: {
-    questionTypes: ["multiple_choice", "fill_in", "short_answer"],
+    questionTypes: ["multiple_choice"],
     count: 5,
     mode: "quiz", // "game" turns screen 3 into the team's game: see src/features/game/README.md
   },
   feedback: { tone: "encouraging" },
-  features: ["read-aloud"],
-  theme: { accent: "#00d8ff" },
+  features: ["speaking-teen"],
+  theme: { accent: "#2d6a4f" },
 };

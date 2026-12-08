@@ -4,7 +4,6 @@
 // browser's built-in speech (no dependencies). No-ops quietly when the
 // browser can't speak.
 import { useState } from "react";
-import type { Feature } from "./types";
 
 function textFor(question: { prompt: string; choices: Record<string, string> | null }): string {
   const choices = question.choices
@@ -13,7 +12,7 @@ function textFor(question: { prompt: string; choices: Record<string, string> | n
   return question.prompt + choices;
 }
 
-function ReadAloudButton({ question }: { question: { prompt: string; choices: Record<string, string> | null } }) {
+export function ReadAloudButton({ question }: { question: { prompt: string; choices: Record<string, string> | null } }) {
   const [speaking, setSpeaking] = useState(false);
   if (typeof window !== "undefined" && !("speechSynthesis" in window)) return null;
 
@@ -42,9 +41,3 @@ function ReadAloudButton({ question }: { question: { prompt: string; choices: Re
     </button>
   );
 }
-
-export const readAloud: Feature = {
-  id: "read-aloud",
-  name: "Read aloud",
-  Practice: ReadAloudButton,
-};

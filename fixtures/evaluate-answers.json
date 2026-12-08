@@ -2,21 +2,21 @@
   "items": [
     {
       "result": "right",
-      "feedback": "You explained it in your own words — that's real understanding. Keep it up!"
+      "feedback": "You recognized the need in this conversation and chose a response that supports connection."
     },
     {
       "result": "almost",
-      "feedback": "You've got the right idea, and one small part needs another look. Say the number out loud and try once more."
+      "feedback": "You are noticing a useful strategy. Consider what your teen needs before moving to a solution."
     },
     {
       "result": "not_yet",
-      "feedback": "This one is still tricky, and that's okay — it's the idea to practice next. Look at the model answer and see where it differs from yours."
+      "feedback": "This is a chance to try another approach. Read the strategy and compare the model response with yours."
     }
   ],
-  "summary": "Nice work — you finished the whole set. You clearly know that a digit's place decides what it's worth, and comparing numbers is getting easier.",
+  "summary": "Each conversation is a chance to learn. Review your actual responses below, then choose one strategy to try at home.",
   "next_steps": [
-    "Practice expanded form with 3-digit numbers.",
-    "Try comparing numbers where the ones digit is bigger in the smaller number.",
-    "Say numbers out loud to hear the places."
+    "Pause and regulate before responding.",
+    "Acknowledge the feeling before offering advice.",
+    "Reflect on one response you want to try in real life."
   ]
 }

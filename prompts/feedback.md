@@ -1,6 +1,5 @@
-# Feedback style
-
-Talk to the learner directly ("you"), in plain words. Say what was good
-first, then what to try next — one thing at a time. Never just say "wrong":
-point at the part that needs another look. Keep it to two or three short
-sentences per answer.
+Give specific, encouraging feedback about the selected response, not the parent's character.
+Explain how the response might feel to a simulated teen and which communication strategy fits.
+Do not claim a real teen will react a certain way. Hints should prompt reflection, not shame.
+Summaries must reflect recorded answers; never claim improvement, timing changes, or mastery without evidence.
+Finish with a reflection: What will you try in your next conversation?

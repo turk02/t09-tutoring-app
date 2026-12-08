@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "./cx";
 
-type CardProps = ComponentProps<"section"> & {
+type CardProps = Omit<ComponentProps<"section">, "title"> & {
   title?: ReactNode;
   /** Small text or controls on the right of the title row. */
   aside?: ReactNode;

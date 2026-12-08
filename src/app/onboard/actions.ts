@@ -16,5 +16,5 @@ export async function saveOnboarding(form: FormData): Promise<void> {
     level: clean("level", 20),
     createdAt: new Date().toISOString(),
   });
-  redirect("/");
+  redirect("/sessions/new");
 }

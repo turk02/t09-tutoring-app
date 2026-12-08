@@ -76,19 +76,19 @@ export function MaterialForm({ kinds }: { kinds: string[] }) {
           <textarea
             id="text"
             name="text"
-            rows={7}
+            rows={3}
             disabled={working}
             placeholder={mission.material.examples}
             className="rounded-control border border-line bg-surface px-3 py-2 text-ink placeholder:text-ink-muted focus:border-accent"
           />
-          <p className="text-sm text-ink-muted">{mission.material.examples}</p>
+
         </div>
       )}
 
       {fileKinds.length > 0 && (
         <div className="grid gap-2">
           <label htmlFor="files" className="text-sm font-medium text-ink">
-            {allowText ? "…or upload" : mission.material.prompt}
+            {allowText ? "Upload a file (optional)" : mission.material.prompt}
           </label>
           <input
             id="files"
@@ -97,7 +97,14 @@ export function MaterialForm({ kinds }: { kinds: string[] }) {
             accept={accept}
             disabled={working}
             onChange={(e) => {
-              setFiles(Array.from(e.target.files ?? []).slice(0, MAX_FILES));
+              const selected = Array.from(e.target.files ?? []);
+              if (selected.length > MAX_FILES) {
+                e.target.value = "";
+                setFiles([]);
+                setStatus({ kind: "error", message: `Choose up to ${MAX_FILES} files at a time. No files were selected.` });
+                return;
+              }
+              setFiles(selected);
               setStatus({ kind: "idle" });
             }}
             className="rounded-control border border-dashed border-line bg-surface-muted p-4 text-sm text-ink file:mr-3 file:rounded-control file:border-0 file:bg-accent file:px-3 file:py-2 file:text-accent-ink"
@@ -125,7 +132,7 @@ export function MaterialForm({ kinds }: { kinds: string[] }) {
       {status.kind === "working" && <Notice>{status.message}</Notice>}
 
       <Button type="submit" size="lg" disabled={working}>
-        {working ? "Working…" : "Continue"}
+        {working ? "Working…" : "Use these notes →"}
       </Button>
     </form>
   );

@@ -1,39 +1,23 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { APP_NAME } from "@/theme/brand";
+import { Navigation } from "@/features/Navigation";
 
-/** The frame around every screen: the app bar, then the page's title and content. */
-export function PageShell({
-  title,
-  intro,
-  actions,
-  children,
-}: {
-  title?: ReactNode;
-  intro?: ReactNode;
-  /** Controls on the right of the app bar, e.g. a sign-out button. */
-  actions?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <>
-      <header className="app-bar bg-brand text-brand-ink">
-        <div className="mx-auto flex h-14 w-full max-w-4xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="app-name font-display text-lg font-semibold tracking-wide">
-            {APP_NAME}
-          </Link>
-          {actions}
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-        {(title || intro) && (
-          <div className="mb-8">
-            {title && <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">{title}</h1>}
-            {intro && <p className="mt-2 max-w-2xl text-ink-muted">{intro}</p>}
-          </div>
-        )}
-        {children}
-      </main>
-    </>
-  );
+export function PageShell({ title, intro, actions, children }: { title?: ReactNode; intro?: ReactNode; actions?: ReactNode; children: ReactNode }) {
+  return <>
+    <header className="app-bar"><div className="app-frame">
+      <div className="flex items-center justify-between gap-3">
+        <Link href="/" className="app-name flex items-center gap-2">
+          <svg width="30" height="34" viewBox="0 0 28 32" fill="none" className="shrink-0" aria-hidden="true"><path d="M14 8C6-1 0 10 7 17l7 7 7-7c7-7 1-18-7-9Z" fill="#E8635A"/><path d="M9 4C6 1 2 4 4 8M16 5c1-5 8-4 7 1M5 11c0 5 5 8 9 12" stroke="#2d6a4f" strokeWidth="1.4" strokeLinecap="round"/></svg>
+          <span>{APP_NAME}</span>
+        </Link>{actions}
+      </div>
+      <Suspense><Navigation /></Suspense>
+    </div></header>
+    <main className="app-frame app-main">
+      {(title || intro) && <div className="mb-5">{title && <h1 className="font-display text-2xl font-extrabold">{title}</h1>}{intro && <p className="mt-2 text-sm text-ink-muted">{intro}</p>}</div>}
+      {children}
+    </main>
+    <footer className="app-footer"><div className="app-frame"><Suspense><Navigation footer /></Suspense></div></footer>
+  </>;
 }

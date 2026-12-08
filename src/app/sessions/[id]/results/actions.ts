@@ -1,17 +1,30 @@
 "use server";
-
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { isUuid, updateSession } from "@/lib/store";
+import { createSession, getSession, isUuid, readPage, savePage, updateSession } from "@/lib/store";
+import { chooseFrameworkPractice } from "../practice/actions";
 
-/** "Try a new set": clears practice, answers and results — screen 3 writes a fresh set. */
-export async function tryNewSet(sessionId: string): Promise<void> {
+/** Each repeat is a new attempt; never erase completed results or reflections. */
+export async function tryNewSet(sessionId: string, noHints = false): Promise<void> {
   if (!isUuid(sessionId)) redirect("/");
-  await updateSession(sessionId, (s) => ({
-    ...s,
-    status: "in_progress",
-    practice: { status: "none", started_at: null, error: null, questions: [] },
-    answers: {},
-    results: { status: "none", started_at: null, error: null, items: [], summary: null, next_steps: [] },
-  }));
-  redirect(`/sessions/${sessionId}/practice`);
+  const source = await getSession(sessionId);
+  if (!source) redirect("/");
+  if (source.material.status !== "ready" || source.results.status !== "ready") redirect(`/sessions/${sessionId}/results`);
+  const next = await createSession({
+    kind: source.material.kind, title: source.material.title,
+    text: source.material.text, pageCount: source.material.page_count,
+  });
+  for (let n = 1; n <= source.material.page_count; n++) {
+    await savePage(next.id, n, await readPage(source.id, n));
+  }
+  await updateSession(next.id, s => ({ ...s, material: structuredClone(source.material) }));
+  await chooseFrameworkPractice(next.id, "random");
+  await updateSession(next.id, s => ({ ...s, answers: { __previous_session: source.id } }));
+  redirect(`/sessions/${next.id}/practice${noHints ? "?hints=off" : ""}`);
+}
+export async function saveReflection(sessionId: string, text: string): Promise<{ ok: boolean }> {
+  if (!isUuid(sessionId) || !(await getSession(sessionId))) return { ok: false };
+  await updateSession(sessionId, s => ({ ...s, answers: { ...s.answers, __reflection: String(text).trim().slice(0, 2000) } }));
+  revalidatePath(`/sessions/${sessionId}/results`);
+  return { ok: true };
 }
