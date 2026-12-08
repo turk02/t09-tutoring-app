@@ -18,6 +18,10 @@ async function Material({ id }: { id: string }) {
       <FrameworkGuide expand />
       {material.status !== "ready" ? <div className="mt-4"><ReadingMaterial sessionId={id} status={material.status} error={material.error} /></div> : <div className="mt-5">
         <p className="mb-4 text-sm text-ink-muted">{material.summary}</p>
+        <details className="mb-4 rounded-control border border-line p-3 text-sm">
+          <summary className="cursor-pointer font-semibold text-accent">Key ideas from your material</summary>
+          <ul className="mt-3 grid gap-3">{material.key_ideas.map(idea => <li key={idea.id}><h3 className="font-semibold">{idea.title}</h3><p className="mt-1 text-xs leading-relaxed text-ink-muted">{idea.explanation}</p></li>)}</ul>
+        </details>
         <ButtonLink href={`/sessions/${id}/practice`} size="lg" data-step="start-practice" className="w-full">Start Practice →</ButtonLink>
       </div>}
     </Card>
