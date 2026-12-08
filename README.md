@@ -56,3 +56,11 @@ npm run build
 npm run start
 ```
 The demo video warning is expected until the separately approved shipping stage.
+
+## Walkthrough (after shipping approval)
+`npm run demo:record` uses the same four-screen hooks and standard
+`submission/demo.webm` / `screenshots/step-*.png` outputs as the kit,
+with an unlocked, prototype-aware driver in `src/features/record-demo.mjs`.
+It includes the required mode choice, sequential scenarios/retry, results, and
+saved reflection without modifying the kit’s locked script. With the mock app
+running, `npm run demo:record -- --verify` validates this flow without recording.

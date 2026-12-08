@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "check": "tsx scripts/check-submission.ts",
-    "demo:record": "node scripts/record-demo.mjs",
+    "demo:record": "node src/features/record-demo.mjs",
     "core:lock": "tsx scripts/lock-core.ts"
   },
   "dependencies": {
