@@ -3,11 +3,7 @@ import { randomUUID, randomInt } from "node:crypto";
 import { redirect } from "next/navigation";
 import { getSession, isUuid, updateSession, type PracticeQuestion } from "@/lib/store";
 import { frameworkQuestion, strategies } from "@/features/framework";
-import { matchesPracticeSet } from "@/features/practice-validation";
-
-function carryHistory(answers: Record<string, string>): Record<string, string> {
-  return answers.__previous_session ? { __previous_session: answers.__previous_session } : {};
-}
+import { carryAttemptMetadata, matchesPracticeSet } from "@/features/practice-validation";
 
 export async function chooseFrameworkPractice(sessionId: string, focus: string): Promise<PracticeQuestion[]> {
   if (!isUuid(sessionId)) throw new Error("Please start a session first.");
@@ -28,7 +24,7 @@ export async function chooseFrameworkPractice(sessionId: string, focus: string):
   }));
   await updateSession(sessionId, s => ({
     ...s, status: "in_progress", practice: { status: "ready", started_at: null, error: null, questions },
-    answers: carryHistory(s.answers), results: { status: "none", started_at: null, error: null, items: [], summary: null, next_steps: [] },
+    answers: carryAttemptMetadata(s.answers), results: { status: "none", started_at: null, error: null, items: [], summary: null, next_steps: [] },
   }));
   return questions;
 }
@@ -42,7 +38,7 @@ export async function submitAnswers(sessionId: string, form: FormData): Promise<
   if (!matchesPracticeSet(session.practice.questions, form.get("practice_set"))) {
     redirect(`/sessions/${sessionId}/practice?changed=1${form.get("practice_hints") === "off" ? "&hints=off" : ""}`);
   }
-  const answers = carryHistory(session.answers);
+  const answers = carryAttemptMetadata(session.answers);
   for (const q of session.practice.questions) {
     const answer = String(form.get(`q_${q.id}`) ?? "").trim().slice(0, 4000);
     answers[q.id] = q.type === "multiple_choice" && !q.choices?.[answer] ? "" : answer;

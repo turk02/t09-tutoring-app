@@ -19,7 +19,7 @@ export async function tryNewSet(sessionId: string, noHints = false): Promise<voi
   }
   await updateSession(next.id, s => ({ ...s, material: structuredClone(source.material) }));
   await chooseFrameworkPractice(next.id, "random");
-  await updateSession(next.id, s => ({ ...s, answers: { __previous_session: source.id } }));
+  await updateSession(next.id, s => ({ ...s, answers: { __previous_session: source.id, __no_hints: noHints ? "yes" : "no" } }));
   redirect(`/sessions/${next.id}/practice${noHints ? "?hints=off" : ""}`);
 }
 export async function saveReflection(sessionId: string, text: string): Promise<{ ok: boolean }> {

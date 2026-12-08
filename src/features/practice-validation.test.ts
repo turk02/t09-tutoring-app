@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isUsableScenario, matchesPracticeSet, practiceSetId } from "./practice-validation";
+import { carryAttemptMetadata, isUsableScenario, matchesPracticeSet, practiceSetId } from "./practice-validation";
 import { frameworkQuestion, strategies } from "./framework";
 
 test("a stale tab cannot submit responses against a replacement set", () => {
@@ -9,6 +9,11 @@ test("a stale tab cannot submit responses against a replacement set", () => {
   assert.equal(matchesPracticeSet(original, practiceSetId(original)), true);
   assert.equal(matchesPracticeSet(current, practiceSetId(original)), false);
   assert.equal(matchesPracticeSet(current, null), false);
+});
+
+test("attempt history and no-hints settings survive replacement/submission without reusing old answers", () => {
+  assert.deepEqual(carryAttemptMetadata({ __previous_session: "earlier", __no_hints: "yes", q1: "A", __reflection: "My saved reflection" }), { __previous_session: "earlier", __no_hints: "yes" });
+  assert.deepEqual(carryAttemptMetadata({}), {});
 });
 
 test("flagged or incomplete provider questions offer recovery instead of an unanswerable quiz", () => {
