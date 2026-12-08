@@ -5,7 +5,7 @@ import { Button, Card, Notice } from "@/components/ui";
 import type { PracticeQuestion } from "@/lib/store";
 import { chooseFrameworkPractice } from "@/app/sessions/[id]/practice/actions";
 import { strategies, strategyForQuestion } from "./framework";
-import { practiceSetId } from "./practice-validation";
+import { isUsableScenario, practiceSetId } from "./practice-validation";
 
 interface Recognition {
   lang: string; interimResults: boolean; continuous: boolean;
@@ -46,6 +46,7 @@ export function PracticeExperience({ sessionId, initialQuestions, submit, action
   const allChecked = questions.every(q => checked[q.id]);
   const answer = answers[q.id] || "";
   const right = answer === q.answer;
+  const usable = isUsableScenario(q);
 
   useEffect(() => () => {
     recognition.current?.abort();
@@ -139,6 +140,10 @@ export function PracticeExperience({ sessionId, initialQuestions, submit, action
     </Card>}
 
     {started && mode && <>
+      {!usable ? <Card title="This scenario needs replacing">
+        <p className="mb-4 text-sm">The generated question couldn’t be checked for a complete set of response choices. Replace this set with validated framework scenarios to continue; no score will be recorded for this set.</p>
+        <Button disabled={busy} onClick={() => void begin("random")}>Use validated framework scenarios →</Button>
+      </Card> : <>
       <div className="flex items-center justify-between text-xs text-ink-muted"><span>Scenario {index + 1} of {questions.length}</span><span className="domain-chip">{strategy?.domain ?? "Practice"}</span></div>
       {!noHints && strategy && <details className="learning-box" key={"learn-" + q.id}><summary className="font-bold text-accent">Learn the strategy first</summary><div className="mt-3"><p><strong>What:</strong> {strategy.what}</p><p><strong>Why:</strong> {strategy.why}</p><p><strong>When:</strong> {strategy.when}</p><p><strong>Example:</strong> {strategy.example}</p></div></details>}
       {noHints && <p className="text-xs text-ink-muted">No-hints practice. Feedback is still available after you respond.</p>}
@@ -170,6 +175,7 @@ export function PracticeExperience({ sessionId, initialQuestions, submit, action
       </section>}
       <div className="flex items-center justify-between gap-2"><Button variant="quiet" disabled={index === 0} onClick={() => go(index - 1)}>← Previous</Button><span className="text-xs text-ink-muted">{Object.values(checked).filter(Boolean).length} of {questions.length} checked</span><Button variant="quiet" disabled={!checked[q.id] || index === questions.length - 1} onClick={() => go(index + 1)}>Next →</Button></div>
       {allChecked && <Finish disabled={!allChecked}>{submit}</Finish>}
+      </>}
     </>}
     {questions.map(q => <div key={q.id} hidden>
       <input type="hidden" name={`q_${q.id}`} value={answers[q.id] || ""} />

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { matchesPracticeSet, practiceSetId } from "./practice-validation";
+import { isUsableScenario, matchesPracticeSet, practiceSetId } from "./practice-validation";
+import { frameworkQuestion, strategies } from "./framework";
 
 test("a stale tab cannot submit responses against a replacement set", () => {
   const original = [{ id: "original-1" }, { id: "original-2" }];
@@ -8,4 +9,14 @@ test("a stale tab cannot submit responses against a replacement set", () => {
   assert.equal(matchesPracticeSet(original, practiceSetId(original)), true);
   assert.equal(matchesPracticeSet(current, practiceSetId(original)), false);
   assert.equal(matchesPracticeSet(current, null), false);
+});
+
+test("flagged or incomplete provider questions offer recovery instead of an unanswerable quiz", () => {
+  const valid = { ...frameworkQuestion(strategies[0], 0), id: "test", check_status: "passed" as const, check_notes: null };
+  assert.equal(isUsableScenario(valid), true);
+  assert.equal(isUsableScenario({ ...valid, choices: null }), false);
+  assert.equal(isUsableScenario({ ...valid, choices: { A: "Only option" } }), false);
+  assert.equal(isUsableScenario({ ...valid, answer: "Z" }), false);
+  assert.equal(isUsableScenario({ ...valid, check_status: "flagged" }), false);
+  assert.equal(isUsableScenario({ ...valid, type: "short_answer" }), false);
 });
