@@ -62,5 +62,7 @@ The demo video warning is expected until the separately approved shipping stage.
 `submission/demo.webm` / `screenshots/step-*.png` outputs as the kit,
 with an unlocked, prototype-aware driver in `src/features/record-demo.mjs`.
 It includes the required mode choice, sequential scenarios/retry, results, and
-saved reflection without modifying the kit’s locked script. With the mock app
-running, `npm run demo:record -- --verify` validates this flow without recording.
+saved reflection without modifying the kit’s locked script. After `npm run build`,
+`npm run demo:record -- --verify` starts a temporary, isolated mock server to
+validate this flow without recording or writing into your saved practice history.
+Verification ignores `DEMO_URL` and removes its temporary data when finished.
