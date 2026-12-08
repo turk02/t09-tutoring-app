@@ -5,6 +5,7 @@ import { Button, Card, Notice } from "@/components/ui";
 import type { PracticeQuestion } from "@/lib/store";
 import { chooseFrameworkPractice } from "@/app/sessions/[id]/practice/actions";
 import { strategies, strategyForQuestion } from "./framework";
+import { practiceSetId } from "./practice-validation";
 
 interface Recognition {
   lang: string; interimResults: boolean; continuous: boolean;
@@ -111,6 +112,8 @@ export function PracticeExperience({ sessionId, initialQuestions, submit, action
   function go(next: number) { stopAudio(); setIndex(next); setTranscript(""); setSpeechNotice(""); setError(""); }
 
   return <form action={action} className="grid gap-4" onSubmit={e => { if (!allChecked) { e.preventDefault(); setError("Check a response for each scenario before viewing results."); } else stopAudio(); }}>
+    <input type="hidden" name="practice_set" value={practiceSetId(questions)} />
+    <input type="hidden" name="practice_hints" value={noHints ? "off" : "on"} />
     <Card>
       <h1 className="mb-3 font-display text-lg font-extrabold">How would you like to practice?</h1>
       <div className="practice-mode" role="group" aria-label="Practice mode">

@@ -3,6 +3,7 @@ import { randomUUID, randomInt } from "node:crypto";
 import { redirect } from "next/navigation";
 import { getSession, isUuid, updateSession, type PracticeQuestion } from "@/lib/store";
 import { frameworkQuestion, strategies } from "@/features/framework";
+import { matchesPracticeSet } from "@/features/practice-validation";
 
 function carryHistory(answers: Record<string, string>): Record<string, string> {
   return answers.__previous_session ? { __previous_session: answers.__previous_session } : {};
@@ -38,6 +39,9 @@ export async function submitAnswers(sessionId: string, form: FormData): Promise<
   const session = await getSession(sessionId);
   if (!session || session.practice.status !== "ready") redirect("/");
   if (session.status === "completed") redirect(`/sessions/${sessionId}/results`);
+  if (!matchesPracticeSet(session.practice.questions, form.get("practice_set"))) {
+    redirect(`/sessions/${sessionId}/practice?changed=1${form.get("practice_hints") === "off" ? "&hints=off" : ""}`);
+  }
   const answers = carryHistory(session.answers);
   for (const q of session.practice.questions) {
     const answer = String(form.get(`q_${q.id}`) ?? "").trim().slice(0, 4000);
