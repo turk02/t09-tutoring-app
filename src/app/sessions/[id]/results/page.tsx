@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import Link from "next/link";
-import { Button, ButtonLink, Card, PageShell, ProgressDots, ResultBadge } from "@/components/ui";
+import { Button, ButtonLink, Card, PageShell, ResultBadge } from "@/components/ui";
 import { getSession, listSessions } from "@/lib/store";
 import { strategyForQuestion } from "@/features/framework";
 import { features } from "@/features";
@@ -37,8 +37,10 @@ async function Results({ id }: { id: string }) {
       <Card>
         <h1 className="text-center font-display text-xl font-extrabold">Results</h1>
         <div className="mt-4 grid justify-items-center gap-3" data-step="results-summary">
-          <p className="font-display text-5xl font-extrabold text-accent">{right.length} <span className="text-2xl font-semibold text-ink-muted">/ {questions.length}</span></p>
-          <ProgressDots states={questions.map(q => byId.get(q.id)?.result ?? "skipped")} />
+          <div className="score-ring">
+            <svg viewBox="0 0 144 144" aria-hidden="true"><circle cx="72" cy="72" r="60" fill="none" stroke="#f5eadc" strokeWidth="9" /><circle cx="72" cy="72" r="60" fill="none" stroke="#f4a261" strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(right.length / questions.length) * 377} 377`} transform="rotate(-90 72 72)" /></svg>
+            <p className="font-display text-3xl font-extrabold text-accent">{right.length} <span className="text-xl font-semibold">/ {questions.length}</span></p>
+          </div>
           <span className="feeling">Your teen feels: {feeling}</span>
           <p className="text-center text-xs text-ink-muted">A simulated response to this practice, not a prediction about your teen. Scores include any retries.</p>
         </div>

@@ -59,6 +59,16 @@ textarea, input, select { max-width: 100%; }
 .learning-box { background: #fff6e8; border: 1px solid #ecd9ba; border-radius: 12px; padding: 15px; font-size: 12px; }
 .learning-box p + p { margin-top: 8px; }
 .feeling { border-radius: 20px; padding: 7px 13px; background: #e7f1e8; color: var(--accent); font-size: 12px; font-weight: 600; }
+.featured-framework { border-color: #f4a261; }
+.featured-badge { border-radius: 20px; background: #f4a261; color: #fff; padding: 3px 8px; }
+.scenario-progress { appearance: none; border: 0; width: 100%; height: 6px; border-radius: 8px; background: #e2e4e1; overflow: hidden; color: var(--accent); }
+.scenario-progress::-webkit-progress-bar { background: #e2e4e1; border-radius: 8px; }
+.scenario-progress::-webkit-progress-value { background: var(--accent); border-radius: 8px; }
+.scenario-progress::-moz-progress-bar { background: var(--accent); border-radius: 8px; }
+.retry-button { background: #f4a261; color: #fff; border-color: #f4a261; }
+.retry-button:hover { background: #e99350; }
+.score-ring { position: relative; width: 144px; height: 144px; display: grid; place-items: center; }
+.score-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (min-width: 640px) { .app-bar { padding-top: 32px; } .app-main { padding-top: 14px; } .app-name { font-size: 24px; } .step-pill { font-size: 12px; padding-inline: 18px; } }
 @media (max-width: 360px) { .app-frame { padding-inline: 14px; } .step-pill { padding-inline: 9px; font-size: 10px; } .app-name { font-size: 18px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }

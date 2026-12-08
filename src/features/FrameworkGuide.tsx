@@ -1,7 +1,7 @@
 import { FRAMEWORK_URL, domains, strategies } from "./framework";
 export function FrameworkGuide({ expand = false }: { expand?: boolean }) {
-  return <section className="rounded-card border-2 border-accent bg-accent-soft p-5">
-    <div className="mb-3 flex items-center justify-between text-xs font-bold text-accent"><span>★ Featured</span><span>Selected ✓</span></div>
+  return <section className="featured-framework rounded-card border-2 bg-surface p-4">
+    <div className="mb-3 flex items-center justify-between text-xs font-bold text-accent"><span className="featured-badge">★ Featured</span><span>Selected ✓</span></div>
     <h2 className="font-display text-lg font-extrabold">Developmental Communication Framework</h2>
     <p className="mt-2 text-xs leading-relaxed text-ink-muted">15 strategies across 6 domains: Understand, Connect, Regulate, Guide, Empower, and Develop. Each strategy includes: what it is, why it matters, and when to use it.</p>
     <div className="mt-4 flex flex-wrap gap-2">{domains.map(d => <span className="domain-chip" key={d}>{d}</span>)}</div>

@@ -149,6 +149,7 @@ export function PracticeExperience({ sessionId, initialQuestions, submit, action
         <Button disabled={busy} onClick={() => void begin("random")}>Use validated framework scenarios →</Button>
       </Card> : <>
       <div className="flex items-center justify-between text-xs text-ink-muted"><span>Scenario {index + 1} of {questions.length}</span><span className="domain-chip">{strategy?.domain ?? "Practice"}</span></div>
+      <progress className="scenario-progress" aria-label="Scenario progress" value={index + 1} max={questions.length}>{index + 1} of {questions.length}</progress>
       {!noHints && strategy && <details className="learning-box" key={"learn-" + q.id}><summary className="font-bold text-accent">Learn the strategy first</summary><div className="mt-3"><p><strong>What:</strong> {strategy.what}</p><p><strong>Why:</strong> {strategy.why}</p><p><strong>When:</strong> {strategy.when}</p><p><strong>Example:</strong> {strategy.example}</p></div></details>}
       {noHints && <p className="text-xs text-ink-muted">No-hints practice. Feedback is still available after you respond.</p>}
       <Card>
@@ -173,7 +174,7 @@ export function PracticeExperience({ sessionId, initialQuestions, submit, action
         <p className="mt-3 text-xs font-semibold">Simulated teen feeling: {right ? strategy?.feeling ?? "Heard" : "Still needs understanding"}</p>
         {!right && !noHints && <p className="mt-2 text-xs"><strong>Sharper hint:</strong> {strategy?.what ?? q.hint}</p>}
         <div className="mt-4 grid gap-2">
-          {!right && <Button variant="secondary" onClick={() => { setChecked(c => ({ ...c, [q.id]: false })); setAnswers(a => ({ ...a, [q.id]: "" })); }}>Try Again</Button>}
+          {!right && <Button variant="secondary" className="retry-button" onClick={() => { setChecked(c => ({ ...c, [q.id]: false })); setAnswers(a => ({ ...a, [q.id]: "" })); }}>Try Again</Button>}
           {index < questions.length - 1 && <Button onClick={() => go(index + 1)}>Next scenario →</Button>}
         </div>
       </section>}
