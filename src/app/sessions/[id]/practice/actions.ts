@@ -4,6 +4,10 @@ import { redirect } from "next/navigation";
 import { getSession, isUuid, updateSession, type PracticeQuestion } from "@/lib/store";
 import { frameworkQuestion, strategies } from "@/features/framework";
 
+function carryHistory(answers: Record<string, string>): Record<string, string> {
+  return answers.__previous_session ? { __previous_session: answers.__previous_session } : {};
+}
+
 export async function chooseFrameworkPractice(sessionId: string, focus: string): Promise<PracticeQuestion[]> {
   if (!isUuid(sessionId)) throw new Error("Please start a session first.");
   const session = await getSession(sessionId);
@@ -23,7 +27,7 @@ export async function chooseFrameworkPractice(sessionId: string, focus: string):
   }));
   await updateSession(sessionId, s => ({
     ...s, status: "in_progress", practice: { status: "ready", started_at: null, error: null, questions },
-    answers: s.answers.__previous_session ? { __previous_session: s.answers.__previous_session } : {}, results: { status: "none", started_at: null, error: null, items: [], summary: null, next_steps: [] },
+    answers: carryHistory(s.answers), results: { status: "none", started_at: null, error: null, items: [], summary: null, next_steps: [] },
   }));
   return questions;
 }
@@ -34,7 +38,7 @@ export async function submitAnswers(sessionId: string, form: FormData): Promise<
   const session = await getSession(sessionId);
   if (!session || session.practice.status !== "ready") redirect("/");
   if (session.status === "completed") redirect(`/sessions/${sessionId}/results`);
-  const answers: Record<string, string> = session.answers.__previous_session ? { __previous_session: session.answers.__previous_session } : {};
+  const answers = carryHistory(session.answers);
   for (const q of session.practice.questions) {
     const answer = String(form.get(`q_${q.id}`) ?? "").trim().slice(0, 4000);
     answers[q.id] = q.type === "multiple_choice" && !q.choices?.[answer] ? "" : answer;
