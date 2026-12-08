@@ -42,27 +42,35 @@ try {
   await page.getByRole("button", { name: "Read & Type", exact: true }).click();
   await pause();
   await page.getByRole("button", { name: "Use the current five scenarios", exact: true }).click();
-  for (let i = 0; i < fixture.length; i++) {
-    const q = fixture[i];
-    await page.getByText(q.prompt, { exact: true }).waitFor();
-    if (i === 0) {
+  await page.locator('[data-question-type], [data-scenario-recovery]').first().waitFor();
+  if (await page.locator('[data-scenario-recovery]').isVisible()) await page.locator('[data-scenario-recovery]').click();
+  await page.locator('[data-question-type]').waitFor();
+  const count = await page.locator('input[name^="q_"]').count();
+  for (let i = 0; i < count; i++) {
+    await page.getByText(`Scenario ${i + 1} of ${count}`, { exact: true }).waitFor();
+    const prompt = await page.locator('[data-scenario-prompt]').innerText();
+    const q = fixture.find(candidate => candidate.prompt === prompt);
+    const letters = await page.locator('fieldset .choice > span:first-child').allTextContents();
+    if (i === 0 && await page.getByText("Learn the strategy first", { exact: true }).isVisible()) {
       await page.getByText("Learn the strategy first", { exact: true }).click();
       await pause(3500);
       await page.getByText("Learn the strategy first", { exact: true }).click();
     }
     await pause();
-    const wrong = Object.keys(q.choices).find(k => k !== q.answer);
-    await page.locator("#typed-answer").fill(i === 0 ? wrong : q.answer);
+    const wrong = q ? letters.find(k => k !== q.answer) : letters[0];
+    await page.locator("#typed-answer").fill(i === 0 ? wrong : q?.answer ?? letters[0]);
     await page.getByRole("button", { name: "Submit Answer →", exact: true }).click();
     await pause();
     if (i === 0) {
       await shot("step-3-practice.png");
-      await page.getByRole("button", { name: "Try Again", exact: true }).click();
-      await page.locator("#typed-answer").fill(q.answer);
-      await page.getByRole("button", { name: "Submit Answer →", exact: true }).click();
-      await pause();
+      if (await page.getByRole("button", { name: "Try Again", exact: true }).isVisible()) {
+        await page.getByRole("button", { name: "Try Again", exact: true }).click();
+        await page.locator("#typed-answer").fill(q?.answer ?? letters.find(k => k !== wrong));
+        await page.getByRole("button", { name: "Submit Answer →", exact: true }).click();
+        await pause();
+      }
     }
-    if (i < fixture.length - 1) await page.getByRole("button", { name: "Next scenario →", exact: true }).click();
+    if (i < count - 1) await page.getByRole("button", { name: "Next scenario →", exact: true }).click();
   }
   await page.locator('[data-step="submit-answers"]').click();
   await page.waitForURL("**/results");

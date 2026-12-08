@@ -146,7 +146,7 @@ export function PracticeExperience({ sessionId, initialQuestions, submit, action
     {started && mode && <>
       {!usable ? <Card title="This scenario needs replacing">
         <p className="mb-4 text-sm">The generated question couldn’t be checked for a complete set of response choices. Replace this set with validated framework scenarios to continue; no score will be recorded for this set.</p>
-        <Button disabled={busy} onClick={() => void begin("random")}>Use validated framework scenarios →</Button>
+        <Button data-scenario-recovery disabled={busy} onClick={() => void begin("random")}>Use validated framework scenarios →</Button>
       </Card> : <>
       <div className="flex items-center justify-between text-xs text-ink-muted"><span>Scenario {index + 1} of {questions.length}</span><span className="domain-chip">{strategy?.domain ?? "Practice"}</span></div>
       <progress className="scenario-progress" aria-label="Scenario progress" value={index + 1} max={questions.length}>{index + 1} of {questions.length}</progress>
@@ -154,7 +154,7 @@ export function PracticeExperience({ sessionId, initialQuestions, submit, action
       {noHints && <p className="text-xs text-ink-muted">No-hints practice. Feedback is still available after you respond.</p>}
       <Card>
         <p className="mb-3 text-xs font-bold tracking-wide text-accent">READ THIS SCENARIO</p>
-        <p className="text-sm leading-relaxed">{q.prompt}</p>
+        <p data-scenario-prompt className="text-sm leading-relaxed">{q.prompt}</p>
         {mode === "voice" && <div className="mt-3 flex flex-wrap gap-2"><Button variant="secondary" onClick={readScenario}>{speaking ? "Stop reading" : "Read scenario aloud"}</Button><Button variant="secondary" onClick={startListening} disabled={checked[q.id]}>{listening ? "Stop listening" : "Speak a response"}</Button></div>}
         <fieldset data-question-type={q.type} disabled={checked[q.id]} className="mt-5 grid gap-2">
           <legend className="mb-3 text-sm font-bold">Which response fits best here?</legend>
