@@ -125,7 +125,11 @@ export function PracticeExperience({ sessionId, initialQuestions, submit, action
       {!mode && <p className="mt-3 text-xs text-ink-muted">Choose voice or text to begin. You can switch at any time.</p>}
     </Card>
 
-    {mode && !started && <Card title="A little learning before practice">
+    {mode && !started && noHints && <Card title="Practice without hints">
+      <p className="mb-4 text-sm">Five scenarios, with no strategy lesson or hints before you answer. You’ll still get feedback after each response.</p>
+      <Button disabled={busy} className="w-full" onClick={() => void begin()}>Start five scenarios →</Button>
+    </Card>}
+    {mode && !started && !noHints && <Card title="A little learning before practice">
       <label className="field-label" htmlFor="strategy">Choose a strategy</label>
       <select id="strategy" value={focus} onChange={e => setFocus(e.target.value)} className="my-3 w-full rounded-control border border-line bg-surface px-3 py-3 text-sm">
         {strategies.map(s => <option key={s.id} value={s.id}>{s.domain} · {s.title}</option>)}
