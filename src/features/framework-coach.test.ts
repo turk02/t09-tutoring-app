@@ -41,7 +41,7 @@ test("Groq and OpenAI stay server-side, redact names, validate real response quo
     console.warn = (...args: unknown[]) => { warnings.push(args); };
     global.fetch = async () => new Response("private provider body must never be logged", { status: 401, headers: { "x-request-id": "test-request-id" } });
     await assert.rejects(nextStep(framework, context), /temporarily unavailable/);
-    assert.deepEqual(warnings, [["speaking_teen_coach_http_failure", { provider: "groq", purpose: "guidance", status: 401, requestId: "test-request-id" }]]);
+    assert.deepEqual(warnings, [["speaking_teen_coach_http_failure", { provider: "groq", purpose: "guidance", status: 401, code: "unknown", field: undefined, requestId: "test-request-id" }]]);
     assert.ok(!JSON.stringify(warnings).includes("private provider body"));
     assert.ok(!JSON.stringify(warnings).includes("Sample Parent"));
     assert.ok(!JSON.stringify(warnings).includes("unit-groq"));
