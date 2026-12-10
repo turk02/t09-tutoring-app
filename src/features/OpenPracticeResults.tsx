@@ -25,6 +25,6 @@ export function OpenPracticeResults({ session, rounds, externalAI }: { session: 
       </details>
     </section>)}
     <Reflection sessionId={session.id} initialValue={session.answers.__reflection ?? ""} />
-    <div className="grid gap-2"><form action={tryNewSet.bind(null, session.id, false)}><Button type="submit" size="lg" className="w-full">Practice Again ↻</Button></form><ButtonLink href="/sessions/new" variant="quiet">Explore Information</ButtonLink></div>
+    <div className="grid gap-2"><form action={tryNewSet.bind(null, session.id, false)}><Button type="submit" size="lg" className="w-full">Practice Again ↻</Button></form><ButtonLink href="/sessions/new" variant="quiet">Explore Knowledge</ButtonLink></div>
   </div></PageShell>;
 }

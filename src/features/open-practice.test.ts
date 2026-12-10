@@ -4,12 +4,13 @@ import type { PracticeQuestion, Session } from "@/lib/store";
 import { completeOpenPractice, customQuestions, openQuestion } from "./open-practice";
 import { conversationSegments } from "./conversation-speech";
 
-test("a custom conversation keeps one situation through distinct open-ended prompts", () => {
+test("custom rehearsals keep the situation and existing opening, not invented next dialogue", () => {
   const situation = "My teen wants to skip homework to help a friend.";
   const questions = customQuestions(situation, ["one", "two", "three"]);
   assert.equal(new Set(questions.map(q => q.prompt.split("\n\n")[0])).size, 1);
   assert.ok(questions.every(q => q.prompt.startsWith(situation) && q.type === "scenario" && q.choices === null));
-  assert.equal(new Set(questions.map(q => q.prompt)).size, 3);
+  assert.equal(new Set(questions.map(q => q.id)).size, 3);
+  assert.equal(new Set(questions.map(q => q.prompt)).size, 1);
   assert.throws(() => customQuestions("   ", ["one", "two", "three"]));
 });
 

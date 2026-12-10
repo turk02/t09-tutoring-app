@@ -9,10 +9,12 @@ export function DomainStrategies({ strategies, label, initialFocus, selectable =
   const initial = strategies.find(s => s.id === initialFocus) ?? strategies[0];
   const [domain, setDomain] = useState<Domain | null>(selectable ? initial?.domain ?? null : null);
   const [focus, setFocus] = useState(initial?.id ?? "");
+  const [expanded, setExpanded] = useState<string | null>(null);
   const selected = strategies.find(s => s.id === focus);
   const visible = strategies.filter(s => s.domain === domain);
   function chooseDomain(next: Domain) {
     setDomain(next);
+    setExpanded(null);
     if (selected?.domain !== next) setFocus(strategies.find(s => s.domain === next)?.id ?? "");
   }
   return <section aria-label={label} className="mt-4">
@@ -23,8 +25,10 @@ export function DomainStrategies({ strategies, label, initialFocus, selectable =
       <h3 className="text-sm font-bold">{domain}</h3>
       {domainIntroductions[domain] && <p className="text-sm leading-relaxed">{domainIntroductions[domain]}</p>}
       {visible.map(strategy => <div key={strategy.id} className="rounded-control border border-line p-3">
-        <button type="button" className="w-full text-left text-sm font-semibold text-accent" aria-expanded={focus === strategy.id} onClick={() => setFocus(strategy.id)}>{strategy.title}</button>
-        {focus === strategy.id && <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed">{strategy.text}</p>}
+        <button type="button" className="flex w-full items-center justify-between gap-3 text-left text-sm font-semibold text-accent" aria-expanded={expanded === strategy.id} onClick={() => { setFocus(strategy.id); setExpanded(current => current === strategy.id ? null : strategy.id); }}>
+          {strategy.title}<svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" className={`shrink-0 transition-transform ${expanded === strategy.id ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2"><path d="m5 7 5 5 5-5" /></svg>
+        </button>
+        {expanded === strategy.id && <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed">{strategy.text}</p>}
       </div>)}
       {!visible.length && <p className="text-sm">Guidance is temporarily unavailable.</p>}
     </div>}

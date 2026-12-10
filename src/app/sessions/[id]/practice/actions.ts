@@ -5,7 +5,8 @@ import { getSession, isUuid, updateSession, type PracticeQuestion } from "@/lib/
 import { frameworkQuestion } from "@/features/framework";
 import { getLiveFramework } from "@/features/live-framework";
 import { carryAttemptMetadata, isUsableScenario, matchesPracticeSet } from "@/features/practice-validation";
-import { completeOpenPractice, customQuestions, openQuestion, ownScenarioPrompts } from "@/features/open-practice";
+import { completeOpenPractice, customQuestions, openQuestion } from "@/features/open-practice";
+import { conversationCount } from "@/features/conversation-setup";
 import { generateRoundReflection } from "../results/reflection-actions";
 import { usesExternalAI } from "@/features/coach-config";
 
@@ -54,24 +55,27 @@ export async function startFrameworkPractice(sessionId: string, form: FormData):
   redirect(`/sessions/${sessionId}/practice`);
 }
 
-export async function beginOpenPractice(sessionId: string, choice?: string, consent = false) {
+export async function beginOpenPractice(sessionId: string, choice?: string, consent = false, count = 3) {
+  count = conversationCount(count);
   const session = await getSession(sessionId);
-  if (choice === "random" || session?.answers.__custom_scenario) {
+  if (choice === "random" || session?.answers.__custom_scenario || (session?.practice.questions.length ?? 0) < count) {
     await chooseFrameworkPractice(sessionId, choice === "random" ? "random" : session?.answers.__focus ?? "validate", session?.practice.questions.every(isUsableScenario) ?? true);
   }
   const saved = await updateSession(sessionId, s => {
     if (s.status === "completed" || s.practice.status !== "ready") throw new Error("Start a new practice first.");
-    return { ...s, practice: { ...s.practice, questions: s.practice.questions.map(openQuestion) }, answers: { ...s.answers, __ai_consent: consent === true ? "yes" : "no", __open_practice: "yes", __practice_started: "yes" } };
+    if (s.answers.__practice_started === "yes" || s.practice.questions.some(q => s.answers[q.id]?.trim())) throw new Error("This round already started. Reload to resume it.");
+    return { ...s, practice: { ...s.practice, questions: s.practice.questions.slice(0, count).map(openQuestion) }, answers: { ...s.answers, __conversation_count: String(count), __ai_consent: consent === true ? "yes" : "no", __open_practice: "yes", __practice_started: "yes" } };
   });
   return { questions: saved.practice.questions, answers: saved.answers };
 }
 
-export async function chooseOwnScenario(sessionId: string, text: string, consent = false) {
-  const questions = customQuestions(String(text), ownScenarioPrompts.map(() => randomUUID()));
+export async function chooseOwnScenario(sessionId: string, text: string, consent = false, count = 3) {
+  count = conversationCount(count);
+  const questions = customQuestions(String(text), Array.from({ length: count }, () => randomUUID()));
   const saved = await updateSession(sessionId, s => {
     if (s.status === "completed" || s.material.status !== "ready" || s.answers.__practice_started === "yes") throw new Error("Start a new practice first.");
     return { ...s, practice: { status: "ready", started_at: null, error: null, questions },
-      answers: { ...carryAttemptMetadata(s.answers), __ai_consent: consent === true ? "yes" : "no", __custom_scenario: String(text).trim().slice(0, 2000), __open_practice: "yes", __practice_started: "yes" },
+      answers: { ...carryAttemptMetadata(s.answers), __conversation_count: String(count), __ai_consent: consent === true ? "yes" : "no", __custom_scenario: String(text).trim().slice(0, 2000), __open_practice: "yes", __practice_started: "yes" },
       results: { status: "none", started_at: null, error: null, items: [], summary: null, next_steps: [] } };
   });
   return { questions, answers: saved.answers };
@@ -99,7 +103,9 @@ export async function saveOpenResponse(sessionId: string, set: string, questionI
   if (mode !== "voice" && mode !== "text") throw new Error("Choose voice or text.");
   await updateSession(sessionId, s => {
     if (s.status === "completed" || !matchesPracticeSet(s.practice.questions, set) || !s.practice.questions.some(q => q.id === questionId)) throw new Error("This practice changed. Reload before saving.");
-    return { ...s, answers: { ...s.answers, [questionId]: String(text).trim().slice(0, 4000),
+    const answers = { ...s.answers };
+    if (!reviewed || answers[questionId] !== String(text).trim().slice(0, 4000)) delete answers[`__feedback_${questionId}`];
+    return { ...s, answers: { ...answers, [questionId]: String(text).trim().slice(0, 4000),
       [`__practiced_${questionId}`]: reviewed ? "yes" : "no", __open_mode: mode, __practice_started: "yes", __open_practice: "yes" } };
   });
 }

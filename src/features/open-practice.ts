@@ -15,9 +15,10 @@ export const ownScenarioPrompts = [
 
 export function customQuestions(scenario: string, ids: string[]): PracticeQuestion[] {
   const text = scenario.trim().slice(0, 2000);
-  if (!text || ids.length !== ownScenarioPrompts.length) throw new Error("Describe your situation first.");
-  return ownScenarioPrompts.map((prompt, i) => ({
-    id: ids[i], type: "scenario", position: i + 1, prompt: `${text}\n\n${prompt}`,
+  if (!text || ids.length < 1 || ids.length > 5) throw new Error("Describe your situation and choose 1 to 5 conversations.");
+  // Independent rehearsals of the same situation, not invented next turns from the teen.
+  return ids.map((id, i) => ({
+    id, type: "scenario", position: i + 1, prompt: `${text}\n\n${ownScenarioPrompts[0]}`,
     choices: null, answer: "Open-ended conversation practice; not graded.",
     key_idea_id: null, explanation: "Your own words are saved for reflection.",
     hint: null, check_status: "passed", check_notes: null,

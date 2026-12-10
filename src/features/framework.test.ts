@@ -36,10 +36,11 @@ test("live strategies create valid open-ended everyday and difficult practice, w
   for (let rotation = 0; rotation < 5; rotation++) {
     const situations = strategies.slice(0, 5).map((s, i) => frameworkQuestion(s, (i + rotation) % 5).prompt.split("\n\n")[0]);
     assert.equal(new Set(situations).size, 5, "Every rotated round covers five distinct situations, regardless of focus");
-    assert.ok(situations.some(s => s.includes("excited")) && situations.some(s => s.includes("frustrated")), "Every round contains everyday and difficult conversations");
+    assert.ok(situations.some(s => s.includes("video")) && situations.some(s => s.includes("10:25")), "Every round contains everyday and difficult conversations");
   }
-  assert.ok(frameworkQuestion(strategies[0], 0).prompt.includes(strategies[0].title));
-  assert.notEqual(frameworkQuestion(strategies[0], 0).prompt, frameworkQuestion(strategies[1], 0).prompt, "Changing focus changes the exercise, not only hidden metadata");
+  assert.ok(!frameworkQuestion(strategies[0], 0).prompt.includes(strategies[0].title), "Focus must not leak into the initial scene");
+  assert.equal(frameworkQuestion(strategies[0], 0).prompt, frameworkQuestion(strategies[1], 0).prompt, "The scene does not coach the parent toward the selected strategy");
+  assert.equal(frameworkQuestion(strategies[0], 0).explanation, strategies[0].text, "Strategy grounding remains available server-side");
   for (const q of questions) {
     const checked = checkPractice({ questions: [q] }, { count: 1, questionTypes: ["scenario"], keyIdeaIds: domains.map((_, i) => `k${i + 1}`) });
     assert.deepEqual(checked.problems, []);
