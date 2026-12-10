@@ -33,6 +33,11 @@ test("live strategies create valid open-ended everyday and difficult practice, w
   const strategies = syntheticFramework().strategies;
   const questions = strategies.slice(0, 5).map(frameworkQuestion);
   assert.equal(new Set(questions.map(q => q.prompt)).size, 5);
+  for (let rotation = 0; rotation < 5; rotation++) {
+    const situations = strategies.slice(0, 5).map((s, i) => frameworkQuestion(s, (i + rotation) % 5).prompt.split("\n\n")[0]);
+    assert.equal(new Set(situations).size, 5, "Every rotated round covers five distinct situations, regardless of focus");
+    assert.ok(situations.some(s => s.includes("excited")) && situations.some(s => s.includes("frustrated")), "Every round contains everyday and difficult conversations");
+  }
   assert.ok(frameworkQuestion(strategies[0], 0).prompt.includes(strategies[0].title));
   assert.notEqual(frameworkQuestion(strategies[0], 0).prompt, frameworkQuestion(strategies[1], 0).prompt, "Changing focus changes the exercise, not only hidden metadata");
   for (const q of questions) {

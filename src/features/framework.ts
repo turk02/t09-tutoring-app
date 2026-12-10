@@ -19,10 +19,9 @@ const situations = [
   "Your teen tells you about a small success and wonders what they might try next.",
 ];
 export function frameworkQuestion(strategy: Strategy, index: number) {
-  const offset = [...strategy.id].reduce((sum, character) => sum + character.codePointAt(0)!, 0);
   return {
     type: "scenario" as const, key_idea_id: `k${domains.indexOf(strategy.domain) + 1}`,
-    prompt: `${situations[(offset + index) % situations.length]}\n\nPractice focus: ${strategy.title}`, choices: null,
+    prompt: `${situations[index % situations.length]}\n\nPractice focus: ${strategy.title}`, choices: null,
     // The locked kit requires an answer string; it is never used to grade own words.
     answer: strategy.text, explanation: strategy.text, hint: strategy.text, position: index + 1,
   };

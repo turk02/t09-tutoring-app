@@ -26,8 +26,9 @@ export async function chooseFrameworkPractice(sessionId: string, focus: string, 
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
   const set = (selected ? [selected, ...pool] : pool).slice(0, 5);
+  const situationRotation = randomInt(set.length);
   const questions = set.map((s, i): PracticeQuestion => ({
-    ...frameworkQuestion(s, i), id: randomUUID(), check_status: "passed", check_notes: null,
+    ...frameworkQuestion(s, (i + situationRotation) % set.length), position: i + 1, id: randomUUID(), check_status: "passed", check_notes: null,
     key_idea_id: session.material.key_ideas.find(k => k.title === s.domain)?.id ?? null,
   }));
   await updateSession(sessionId, s => {
