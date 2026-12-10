@@ -25,7 +25,7 @@ export async function chooseFrameworkPractice(sessionId: string, focus: string):
   }));
   await updateSession(sessionId, s => ({
     ...s, status: "in_progress", practice: { status: "ready", started_at: null, error: null, questions },
-    answers: { ...carryAttemptMetadata(s.answers), __open_practice: "yes" }, results: { status: "none", started_at: null, error: null, items: [], summary: null, next_steps: [] },
+    answers: { ...carryAttemptMetadata(s.answers), __focus: selected?.id ?? s.answers.__focus ?? "validate", __open_practice: "yes" }, results: { status: "none", started_at: null, error: null, items: [], summary: null, next_steps: [] },
   }));
   return questions;
 }
@@ -35,7 +35,7 @@ export async function startFrameworkPractice(sessionId: string, form: FormData):
   if (!session) redirect("/sessions/new");
   if (session.status === "completed") redirect(`/sessions/${sessionId}/results`);
   const focus = String(form.get("focus") ?? "validate");
-  if (session.practice.status !== "ready") await chooseFrameworkPractice(sessionId, focus);
+  if (session.practice.status !== "ready" || focus !== (session.answers.__focus ?? "validate")) await chooseFrameworkPractice(sessionId, focus);
   redirect(`/sessions/${sessionId}/practice`);
 }
 
