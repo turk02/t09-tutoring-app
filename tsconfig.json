@@ -19,6 +19,7 @@
       }
     ],
     "paths": {
+      "@/lib/store": ["./src/features/persistent-store.ts"],
       "@/*": ["./src/*"],
       "@mission": ["./mission.config.ts"]
     }

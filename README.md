@@ -12,6 +12,45 @@ npm run dev
 ```
 Open the local development server at port 3000. No API keys or account are needed.
 
+## Persistent Vercel hosting
+
+Production uses the project's **private Vercel Blob store**, not the function's
+filesystem. Profiles, complete session JSON (including answers, results, and
+reflections), and uploaded JPEG pages live outside deployments and survive
+redeploys. There is no automatic expiration configured.
+
+- Connect the same private store to each production deployment and set
+  `STORE_BACKEND=blob`. Vercel supplies `BLOB_READ_WRITE_TOKEN`; never commit it.
+- The exact `@/lib/store` alias in `tsconfig.json` selects the compatible
+  `src/features/persistent-store.ts` extension for pages, actions, and jobs.
+  The original locked store and all other kit core files remain unchanged.
+- Reads bypass Blob's CDN cache. Session writes use ETag compare-and-swap with
+  bounded retries, so simultaneous saves do not silently erase each other.
+- Production uses the stable `speaking-teen/v1/production/` namespace; previews
+  use `preview/`. `STORE_NAMESPACE` can isolate a test workspace explicitly.
+- Offline local runs retain the kit filesystem store. The walkthrough sandbox's
+  explicit `DATA_DIR` also retains local, disposable storage (outside Vercel).
+- **This is a shared practice workspace, not private user accounts.** Anyone
+  using the public app can see the saved profile, practices, and reflections.
+  Use fictional examples. A private Blob store prevents direct public file access,
+  but does not add application-level authentication.
+
+The Vercel project was created separately from GitHub because the Vercel account
+does not yet have the GitHub integration installed. Production is deployed from
+the repository snapshot; pushes do **not** automatically deploy. To enable that,
+connect only `turk02/t09-tutoring-app` in the project's Git settings. Keep this
+repository private and do not change the upstream starter.
+
+To verify the real storage adapter without touching learner data, obtain the
+project's local env file securely, then run:
+
+```sh
+RUN_STORAGE_INTEGRATION=1 node --env-file=.env.local --conditions=react-server --import=tsx --test src/features/persistent-store.integration.test.ts
+```
+
+This checks profile and session round trips, concurrent saves, reflections,
+results, and page bytes in a random namespace, then deletes only that test data.
+
 ## Try it
 1. Tell the app your name, learning goal, and experience level; save and continue.
 2. Use the sample framework or attach notes/pages; review the learning material.
