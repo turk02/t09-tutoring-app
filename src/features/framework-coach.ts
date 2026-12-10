@@ -6,6 +6,7 @@ import { frameworkNextStep, matchingStrategy } from "./framework-fallback";
 import { expertGuidance } from "./expert-guidance";
 
 interface Context { situation: string; prompt: string; responses: string[]; draft?: string; name: string; focus?: string }
+class InvalidCoachOutput extends Error { override name = "InvalidCoachOutput"; }
 function contextWithoutName(context: Context) {
   const clean = (s: string) => withoutParentName(s, context.name);
   return { situation: clean(context.situation), prompt: clean(context.prompt), responses: context.responses.map(clean), draft: clean(context.draft ?? "") };
@@ -44,7 +45,11 @@ async function askOpenAI(framework: FrameworkSnapshot, context: Context, purpose
     });
     if (!response.ok) {
       // Never log the credential, request body, provider body or conversation.
-      console.warn("speaking_teen_coach_http_failure", { provider, purpose, status: response.status, requestId: response.headers.get("x-request-id") });
+      const failure = await response.json().catch(() => null) as { error?: { code?: string; message?: string } } | null;
+      const code = /^[a-z_]{1,60}$/.test(failure?.error?.code ?? "") ? failure!.error!.code : "unknown";
+      const field = failure?.error?.message?.match(/jsonschema: '\/(strategyId|sourceId|evidence|need|progress|revision|why)'/)?.[1];
+      console.warn("speaking_teen_coach_http_failure", { provider, purpose, status: response.status, code, field, requestId: response.headers.get("x-request-id") });
+      if (code === "json_validate_failed") throw new InvalidCoachOutput("The AI returned an invalid review.");
       throw new Error("AI coaching is temporarily unavailable.");
     }
     const payload = await response.json() as { choices?: { finish_reason?: string; message?: { content?: string } }[] };
@@ -81,7 +86,9 @@ export async function evaluateParentResponse(framework: FrameworkSnapshot, conte
   // One bounded regeneration handles a provider's well-formed but ungrounded
   // first answer. Never relax evidence/source validation or invent a fallback.
   for (let attempt = 0; attempt < 2; attempt++) {
-    const result = await askOpenAI(framework, context, "evaluation");
+    let result: Record<string, string>;
+    try { result = await askOpenAI(framework, context, "evaluation"); }
+    catch (error) { if (attempt === 0 && error instanceof InvalidCoachOutput) continue; throw error; }
     const response = contextWithoutName(context).responses.at(-1) ?? "";
     // Shorten only an already verified exact quotation; never repair an invented
     // quote. Keep the displayed excerpt concise at a word boundary.
