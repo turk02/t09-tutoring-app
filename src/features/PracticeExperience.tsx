@@ -51,6 +51,7 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
   function selectChoice(choice: typeof choices[number]["id"]) {
     speech.stop(); setEntry(choice); setError("");
     if (choice === "custom") { setCustom(true); setMode(current => current ?? "text"); return; }
+    if (!started) setCustom(false);
     setMode(choice);
     if (started && q) {
       // Only presentation changes: keep the question, cursor, custom context and words.
