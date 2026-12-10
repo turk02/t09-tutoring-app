@@ -50,8 +50,8 @@ try {
   for (let i = 0; i < count; i++) {
     await page.getByText(`Scenario ${i + 1} of ${count}`, { exact: true }).waitFor();
     await page.getByLabel("Your response").fill("I hear that this matters to you. Tell me more about how you see it, and let’s find a next step together.");
-    await page.getByRole("button", { name: "Reflect on my response →", exact: true }).click();
-    await page.getByText("Notice your words", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Submit Response →", exact: true }).click();
+    await page.getByText("A moment to notice", { exact: true }).waitFor();
     await pause();
     if (i === 0) await shot("step-3-practice.png");
     if (i < count - 1) await page.getByRole("button", { name: "Next scenario →", exact: true }).click();
