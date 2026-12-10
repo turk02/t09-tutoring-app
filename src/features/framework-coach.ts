@@ -17,7 +17,7 @@ async function askOpenAI(framework: FrameworkSnapshot, context: Context, purpose
   const key = provider === "groq" ? process.env.GROQ_API_KEY : process.env.OPENAI_API_KEY;
   if (!key) throw new Error("AI coaching is temporarily unavailable.");
   const properties = purpose === "evaluation"
-    ? { strategyId: { type: "string", enum: framework.strategies.map(s => s.id) }, evidence: { type: "string" }, need: { type: "string" }, progress: { type: "string" }, revision: { type: "string" }, why: { type: "string" }, sourceId: { type: "string", enum: expertGuidance.map(s => s.id) } }
+    ? { strategyId: { type: "string", enum: framework.strategies.map(s => s.id) }, evidence: { type: "string", minLength: 2, maxLength: 160, description: "A SHORT exact substring of the latest response. Copy this same substring verbatim inside need or progress." }, need: { type: "string", minLength: 1, maxLength: 500 }, progress: { type: "string", minLength: 1, maxLength: 500 }, revision: { type: "string", maxLength: 300, description: "Empty string when the response already works." }, why: { type: "string", maxLength: 250, description: "Explain ONLY the optional revision. MUST be empty string when revision is empty." }, sourceId: { type: "string", enum: expertGuidance.map(s => s.id) } }
     : purpose === "guidance"
     ? { strategyId: { type: "string", enum: framework.strategies.map(s => s.id) }, step: { type: "string" }, why: { type: "string" } }
     : { strategyId: { type: "string", enum: framework.strategies.map(s => s.id) }, excerpt: { type: "string" }, observation: { type: "string" }, question: { type: "string", enum: [...reflectionQuestions] } };
@@ -78,6 +78,9 @@ async function askOpenAI(framework: FrameworkSnapshot, context: Context, purpose
 export async function evaluateParentResponse(framework: FrameworkSnapshot, context: Context) {
   const provider = coachingProvider();
   if (provider === "framework") throw new Error("AI evaluation is not configured.");
+  // One bounded regeneration handles a provider's well-formed but ungrounded
+  // first answer. Never relax evidence/source validation or invent a fallback.
+  for (let attempt = 0; attempt < 2; attempt++) {
   const result = await askOpenAI(framework, context, "evaluation");
   const response = contextWithoutName(context).responses.at(-1) ?? "";
   const source = expertGuidance.find(s => s.id === result.sourceId);
@@ -86,9 +89,14 @@ export async function evaluateParentResponse(framework: FrameworkSnapshot, conte
     !`${result.need} ${result.progress}`.includes(result.evidence) ||
     ["need", "progress"].some(k => typeof result[k] !== "string" || !result[k].trim() || result[k].length > 600) ||
     typeof result.revision !== "string" || typeof result.why !== "string" || result.revision.length > 350 || result.why.length > 300 ||
-    Boolean(result.revision.trim()) !== Boolean(result.why.trim())) throw new Error("A grounded evaluation is temporarily unavailable.");
+    Boolean(result.revision.trim()) !== Boolean(result.why.trim())) {
+      if (attempt === 0) continue;
+      throw new Error("A grounded evaluation is temporarily unavailable.");
+    }
   return { focus: `${strategy.domain}: ${strategy.title}`, need: result.need, progress: result.progress,
     revision: result.revision, why: result.why, source: { title: source.title, url: source.url }, provider, frameworkRevision: framework.revision };
+  }
+  throw new Error("A grounded evaluation is temporarily unavailable.");
 }
 
 export async function nextStep(framework: FrameworkSnapshot, context: Context) {

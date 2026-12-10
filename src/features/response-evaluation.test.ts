@@ -30,6 +30,8 @@ test("evaluation includes vetted grounding, exact response evidence and no names
     Object.assign(process.env, { REFLECTION_AI_PROVIDER: "groq", GROQ_API_KEY: "fictional-unit-key" });
     global.fetch = async (_url, options) => {
       const body = JSON.parse(String(options!.body));
+      assert.equal(body.response_format.json_schema.schema.properties.evidence.maxLength, 160);
+      assert.equal(body.response_format.json_schema.schema.properties.need.maxLength, 500);
       const input = JSON.parse(body.messages[1].content);
       assert.equal(input.expertGuidance.length, 3);
       assert.equal(input.framework.revision, framework.revision);
