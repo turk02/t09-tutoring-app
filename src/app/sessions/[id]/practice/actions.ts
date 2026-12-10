@@ -43,7 +43,10 @@ export async function startFrameworkPractice(sessionId: string, form: FormData):
 }
 
 export async function beginOpenPractice(sessionId: string, choice?: string) {
-  if (choice === "random") await chooseFrameworkPractice(sessionId, "random");
+  const session = await getSession(sessionId);
+  if (choice === "random" || session?.answers.__custom_scenario) {
+    await chooseFrameworkPractice(sessionId, choice === "random" ? "random" : session?.answers.__focus ?? "validate");
+  }
   const saved = await updateSession(sessionId, s => {
     if (s.status === "completed" || s.practice.status !== "ready") throw new Error("Start a new practice first.");
     return { ...s, practice: { ...s.practice, questions: s.practice.questions.map(openQuestion) }, answers: { ...s.answers, __open_practice: "yes", __practice_started: "yes" } };
