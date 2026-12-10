@@ -14,6 +14,8 @@ Open the local development server at port 3000. No API keys or account are neede
 
 ## Persistent Vercel hosting
 
+[Open Speaking Teen](https://t09-tutoring-app.vercel.app/onboard) — no sign-in required.
+
 Production uses the project's **private Vercel Blob store**, not the function's
 filesystem. Profiles, complete session JSON (including answers, results, and
 reflections), and uploaded JPEG pages live outside deployments and survive
