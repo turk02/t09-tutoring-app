@@ -1,22 +1,5 @@
 {
-  "items": [
-    {
-      "result": "right",
-      "feedback": "You recognized the need in this conversation and chose a response that supports connection."
-    },
-    {
-      "result": "almost",
-      "feedback": "You are noticing a useful strategy. Consider what your teen needs before moving to a solution."
-    },
-    {
-      "result": "not_yet",
-      "feedback": "This is a chance to try another approach. Read the strategy and compare the model response with yours."
-    }
-  ],
-  "summary": "Each conversation is a chance to learn. Review your actual responses below, then choose one strategy to try at home.",
-  "next_steps": [
-    "Pause and regulate before responding.",
-    "Acknowledge the feeling before offering advice.",
-    "Reflect on one response you want to try in real life."
-  ]
+  "items": [{ "result": "almost", "feedback": "Legacy kit fixture only; the learner flow saves own-word responses without grading." }],
+  "summary": "The learner flow requests a saved reflection using the current framework instead of this legacy evaluation fixture.",
+  "next_steps": ["Return to Speaking Teen to request a current framework reflection."]
 }

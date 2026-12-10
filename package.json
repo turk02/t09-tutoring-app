@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",
+    "google-auth-library": "^10.9.1",
     "next": "16.5.1",
     "pdfjs-dist": "^6.4.299",
     "phaser": "^3.90.0",

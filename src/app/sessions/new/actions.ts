@@ -1,11 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { createSession, isUuid, pageCountOnDisk, updateSession } from "@/lib/store";
 import { MAX_PAGES } from "@/lib/upload/prepare";
-import { strategies } from "@/features/framework";
+import { domains } from "@/features/framework";
+import { getLiveFramework } from "@/features/live-framework";
+import { chooseFrameworkPractice } from "../[id]/practice/actions";
 
 const MAX_TEXT = 20_000;
 
@@ -47,11 +47,15 @@ export async function saveMaterial(input: {
   return { ok: true };
 }
 
-/** Demo path: builds a session from the bundled sample material. */
+/** One Information screen: load verified private content, then go directly to Practice. */
 export async function useSample(form: FormData): Promise<never> {
-  const text = await readFile(path.join(process.cwd(), "fixtures", "sample-material.md"), "utf8");
-  const session = await createSession({ kind: "text", title: "Sample material", text });
-  const focus = String(form.get("focus") ?? "validate");
-  await updateSession(session.id, s => ({ ...s, answers: { __focus: strategies.some(strategy => strategy.id === focus) ? focus : "validate" } }));
-  redirect(`/sessions/${session.id}/material`);
+  const { snapshot } = await getLiveFramework();
+  if (!snapshot) redirect("/sessions/new");
+  const focus = snapshot.strategies.find(s => s.id === form.get("focus"))?.id ?? snapshot.strategies[0].id;
+  const session = await createSession({ kind: "text", title: "Speaking Teen practice", text: snapshot.text });
+  await updateSession(session.id, s => ({ ...s, material: { ...s.material, status: "ready", summary: snapshot.title,
+    key_ideas: domains.map((domain, i) => ({ id: `k${i + 1}`, title: domain, explanation: snapshot.strategies.filter(s => s.domain === domain).map(s => `${s.title}\n${s.text}`).join("\n\n") })) },
+    answers: { __focus: focus, __framework_revision: snapshot.revision } }));
+  await chooseFrameworkPractice(session.id, focus);
+  redirect(`/sessions/${session.id}/practice`);
 }

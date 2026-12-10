@@ -3,8 +3,8 @@ import { useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { Button, Card, Notice } from "@/components/ui";
 import type { PracticeQuestion } from "@/lib/store";
-import { beginOpenPractice, chooseOwnScenario, saveOpenResponse } from "@/app/sessions/[id]/practice/actions";
-import { strategyForQuestion } from "./framework";
+import { beginOpenPractice, chooseOwnScenario, restartOpenPractice, saveOpenResponse, setRoundConsent } from "@/app/sessions/[id]/practice/actions";
+import { suggestNextStep } from "@/app/sessions/[id]/practice/guidance-actions";
 import { conversationPrompt, responseReflection } from "./open-practice";
 import { isUsableScenario, practiceSetId } from "./practice-validation";
 import { useConversationSpeech } from "./useConversationSpeech";
@@ -20,9 +20,9 @@ const choices = [
   { id: "text", title: "Read and Type", icon: "M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3ZM12 6v16" },
 ] as const;
 
-export function PracticeExperience({ sessionId, initialQuestions, initialAnswers = {}, submit, action, noHints = false }: {
+export function PracticeExperience({ sessionId, initialQuestions, initialAnswers = {}, submit, action, noHints = false, parentName = "", externalAI = false }: {
   sessionId: string; initialQuestions: PracticeQuestion[]; initialAnswers?: Record<string, string>; submit: ReactNode;
-  action: (data: FormData) => Promise<void>; noHints?: boolean;
+  action: (data: FormData) => Promise<void>; noHints?: boolean; parentName?: string; externalAI?: boolean;
 }) {
   const [mode, setMode] = useState<"text" | "voice" | null>(initialAnswers.__open_mode === "voice" ? "voice" : initialAnswers.__practice_started ? "text" : null);
   const [entry, setEntry] = useState<string | null>(mode);
@@ -35,18 +35,21 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
   const [scenario, setScenario] = useState(initialAnswers.__custom_scenario ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [consent, setConsent] = useState(initialAnswers.__ai_consent === "yes");
+  const [confirmRestart, setConfirmRestart] = useState(false);
+  const [suggestion, setSuggestion] = useState<{ step: string; why: string; strategy: string; provider: string; stale?: boolean } | null>(null);
   const speech = useConversationSpeech();
   const q = questions[index];
   const answer = answers[q?.id] ?? "";
   const prompt = q ? conversationPrompt(q, custom) : "";
   const situation = custom ? scenario : q?.prompt ?? "";
   const allChecked = questions.length > 0 && questions.every(q => checked[q.id]);
-  const strategy = q ? strategyForQuestion(q) : null;
 
   function setResponse(text: string) {
     setAnswers(current => ({ ...current, [q.id]: text }));
     setChecked(current => ({ ...current, [q.id]: false }));
     setError("");
+    setSuggestion(null);
   }
   function selectChoice(choice: typeof choices[number]["id"]) {
     speech.stop(); setEntry(choice); setError("");
@@ -62,7 +65,7 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
   async function begin(random = false) {
     speech.stop(); setError(""); setBusy(true);
     try {
-      const saved = custom ? await chooseOwnScenario(sessionId, scenario) : await beginOpenPractice(sessionId, random ? "random" : undefined);
+      const saved = custom ? await chooseOwnScenario(sessionId, scenario, consent) : await beginOpenPractice(sessionId, random ? "random" : undefined, consent);
       setQuestions(saved.questions); setAnswers(saved.answers);
       setChecked(Object.fromEntries(saved.questions.map(q => [q.id, saved.answers[`__practiced_${q.id}`] === "yes"])));
       setIndex(0); setStarted(true);
@@ -80,8 +83,34 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
     finally { setBusy(false); }
   }
   function go(next: number) {
-    speech.stop(); setIndex(next); setError("");
+    speech.stop(); setIndex(next); setError(""); setSuggestion(null);
     if (mode === "voice") speech.speak(custom ? scenario : questions[next].prompt, conversationPrompt(questions[next], custom));
+  }
+
+  async function changeConsent(allowed: boolean) {
+    setBusy(true); setError("");
+    try { await setRoundConsent(sessionId, practiceSetId(questions), allowed); setConsent(allowed); }
+    catch { setError("Your preference couldn’t save. Please try again."); }
+    finally { setBusy(false); }
+  }
+  async function requestStep() {
+    speech.stop(); setBusy(true); setError("");
+    try {
+      const result = await suggestNextStep(sessionId, practiceSetId(questions), started ? q?.id ?? null : null, scenario, answer);
+      if (result.error) setError(result.error);
+      else if (result.suggestion) setSuggestion({ ...result.suggestion, stale: result.stale });
+    } catch { setError("Guidance is temporarily unavailable. Your words are still here."); }
+    finally { setBusy(false); }
+  }
+  async function restart() {
+    speech.stop(); setBusy(true); setError("");
+    try {
+      const saved = await restartOpenPractice(sessionId, practiceSetId(questions));
+      setQuestions(saved.questions); setAnswers(saved.answers); setChecked({}); setIndex(0); setStarted(false);
+      setMode(null); setEntry(null); setCustom(!!saved.answers.__custom_scenario);
+      setScenario(saved.answers.__custom_scenario ?? ""); setSuggestion(null); setConfirmRestart(false);
+    } catch { setError("This round couldn’t restart. Reload to resume your saved work."); }
+    finally { setBusy(false); }
   }
 
   return <form action={action} className="grid gap-4" onSubmit={event => {
@@ -91,7 +120,12 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
     <input type="hidden" name="practice_set" value={practiceSetId(questions)} />
     <input type="hidden" name="practice_hints" value={noHints ? "off" : "on"} />
     <Card>
-      <h1 className="mb-3 font-display text-lg font-extrabold">How would you like to practice?</h1>
+      <h1 className="mb-3 font-display text-lg font-extrabold">{parentName ? `${parentName}, how` : "How"} would you like to practice?</h1>
+      <Button variant="quiet" disabled={busy} className="mb-3" onClick={() => { speech.stop(); setConfirmRestart(true); }}>Restart Practice</Button>
+      {confirmRestart && <div role="alert" className="mb-4 rounded-control border border-line p-3 text-sm">
+        <p>Restart this round? Its responses will be cleared. Earlier completed rounds and reflections stay saved.</p>
+        <div className="mt-3 flex flex-wrap gap-2"><Button disabled={busy} onClick={() => void restart()}>Restart This Round</Button><Button variant="quiet" onClick={() => setConfirmRestart(false)}>Keep Practicing</Button></div>
+      </div>}
       <div className="practice-mode" role="group" aria-label="Practice choices">
         {choices.map(choice => <button key={choice.id} type="button" aria-pressed={entry === choice.id} disabled={busy || (started && choice.id === "custom")} onClick={() => selectChoice(choice.id)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={choice.icon} /></svg>
@@ -99,14 +133,24 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
         </button>)}
       </div>
       <p className="mt-3 text-xs text-ink-muted">Speak or type in your own words. You can switch without losing your scenario or response.</p>
+      {externalAI && <label className="mt-4 flex items-start gap-2 text-xs leading-relaxed">
+        <input type="checkbox" checked={consent} disabled={busy} onChange={e => void changeConsent(e.target.checked)} className="mt-1" />
+        <span>Allow the AI coach to use this round’s scenario and responses for guidance and a reflection. Leave out identifying details. You can practice without it.</span>
+      </label>}
       {speech.notice && <p className="mt-3 text-xs text-ink-muted" role="status">{speech.notice}</p>}
     </Card>
 
     {mode && !started && <Card title={custom ? "Work Through My Scenario" : "Ready to practice?"}>
       {custom ? <>
         <label className="field-label" htmlFor="own-scenario">Describe the situation with your teen</label>
-        <textarea id="own-scenario" value={scenario} onChange={e => setScenario(e.target.value)} maxLength={2000} rows={5} className="my-3 w-full rounded-control border border-line bg-surface-muted p-3 text-sm" />
-        <p className="mb-4 text-xs text-ink-muted">Work through the same situation in three steps: connect, share what matters, and plan together.</p>
+        <div className="relative my-3">
+          <textarea id="own-scenario" value={scenario} onChange={e => { if (speech.listening) speech.stop(); setScenario(e.target.value); setSuggestion(null); }} maxLength={2000} rows={5} className="w-full rounded-control border border-line bg-surface-muted p-3 pb-14 text-sm" />
+          <button type="button" disabled={busy} onClick={() => speech.listen(scenario, words => { setScenario(words); setSuggestion(null); }, 2000)} aria-label={speech.listening ? "Stop scenario dictation" : "Dictate my scenario"} aria-pressed={speech.listening} className="absolute bottom-3 right-3 rounded-full border border-line bg-surface p-3 text-accent">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={choices[0].icon} /></svg>
+          </button>
+        </div>
+        <p className="mb-3 text-xs text-ink-muted">Speak or type into the same field, then review and edit your words before starting. Your browser’s speech service may process audio.</p>
+        <p className="mb-4 text-xs text-ink-muted">Rehearse what you might say, what matters, and a next step in this same situation.</p>
       </> : <p className="mb-4 text-sm">Try five conversations using the framework you just explored. {noHints ? "Practice without hints." : "There are no answer choices—make the words your own."}</p>}
       <Button disabled={busy || (custom && !scenario.trim())} className="w-full" onClick={() => void begin()}>{busy ? "Preparing…" : custom ? "Practice my scenario →" : "Use the current five scenarios"}</Button>
       {!custom && <Button disabled={busy} variant="quiet" className="mt-2 w-full" onClick={() => void begin(true)}>Try random scenarios</Button>}
@@ -117,7 +161,7 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
         <p className="mb-4 text-sm">Choose a fresh framework set to continue.</p>
         <Button disabled={busy} onClick={() => void begin(true)}>Use framework scenarios →</Button>
       </Card> : <>
-        <div className="flex items-center justify-between text-xs text-ink-muted"><span>{custom ? "Step" : "Scenario"} {index + 1} of {questions.length}</span><span className="domain-chip">{custom ? "Your scenario" : strategy?.domain ?? "Practice"}</span></div>
+        <div className="flex items-center justify-between text-xs text-ink-muted"><span>{custom ? "Step" : "Scenario"} {index + 1} of {questions.length}</span><span className="domain-chip">{custom ? "Your scenario" : "Practice"}</span></div>
         <progress className="scenario-progress" aria-label="Scenario progress" value={index + 1} max={questions.length}>{index + 1} of {questions.length}</progress>
         <Card>
           <p className="mb-3 text-xs font-bold tracking-wide text-accent">{custom ? "YOUR SITUATION" : "THE SITUATION"}</p>
@@ -129,14 +173,14 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
           </div>}
           <div data-question-type={q.type} className="mt-4">
             <label htmlFor="typed-answer" className="field-label">{mode === "voice" ? "Your spoken response" : "Your response"}</label>
-            <textarea id="typed-answer" value={answer} readOnly={mode === "voice" || checked[q.id]} maxLength={4000} rows={5} onChange={e => setResponse(e.target.value)} className="mt-2 w-full rounded-control border border-line bg-surface-muted p-3 text-sm leading-relaxed" />
+            <textarea id="typed-answer" value={answer} readOnly={checked[q.id]} maxLength={4000} rows={5} onChange={e => { if (speech.listening) speech.stop(); setResponse(e.target.value); }} className="mt-2 w-full rounded-control border border-line bg-surface-muted p-3 text-sm leading-relaxed" />
           </div>
-          {mode === "voice" && <p className="mt-2 text-xs text-ink-muted">Your words appear here as you speak. Choose Read and Type to edit or continue writing.</p>}
+          {mode === "voice" && <p className="mt-2 text-xs text-ink-muted">Your words appear here as you speak. Review or edit them here, or choose Read and Type to continue.</p>}
           {!checked[q.id] && <Button className="mt-4 w-full" disabled={!answer.trim() || busy} onClick={() => void checkResponse()}>{busy ? "Saving…" : "Submit Response →"}</Button>}
         </Card>
         {checked[q.id] && <section className="rounded-card border border-accent bg-accent-soft p-4 text-sm" aria-live="polite">
           <h2 className="font-bold">A moment to notice</h2>
-          <p className="mt-2">{responseReflection(q)}</p>
+          <p className="mt-2">{responseReflection()}</p>
           <p className="mt-3 text-xs text-ink-muted">This is a reflection prompt, not a right-or-wrong grade or a prediction of your teen’s reaction.</p>
           <div className="mt-4 grid gap-2">
             <Button variant="secondary" onClick={() => { setChecked(current => ({ ...current, [q.id]: false })); }}>Revise my response</Button>
@@ -147,6 +191,15 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
         {allChecked && <Finish disabled={busy}>{submit}</Finish>}
       </>}
     </>}
+    {custom && <Card title="A next step for your situation">
+      <Button disabled={busy || !scenario.trim()} variant="secondary" className="w-full" onClick={() => void requestStep()}>{busy ? "Please wait…" : "Suggest Next Step"}</Button>
+      {externalAI && !consent && <p className="mt-3 text-xs text-ink-muted">Allow the AI coach above to request guidance. Your place and draft won’t change.</p>}
+      {suggestion && <div aria-live="polite" className="mt-4 grid gap-2 text-sm">
+        <p>{parentName ? `${parentName}, one` : "One"} possible next step:</p><p className="font-semibold">{suggestion.step}</p><p>{suggestion.why}</p>
+        <p className="text-xs text-ink-muted">From the framework: {suggestion.strategy}{suggestion.stale ? " · last successfully retrieved version" : ""}</p>
+        {suggestion.provider === "framework" && <p className="text-xs text-ink-muted">From the guide, not AI-generated.</p>}
+      </div>}
+    </Card>}
     {questions.map(q => <input key={q.id} type="hidden" name={`q_${q.id}`} value={answers[q.id] || ""} />)}
     {error && <Notice tone="danger">{error}</Notice>}
   </form>;

@@ -12,12 +12,13 @@ async function OnboardForm() {
   const profile = await getProfile();
   return <form action={saveOnboarding} className="grid gap-5">
     <p className="rounded-control bg-surface-muted p-3 text-sm text-accent">Connect and grow with your teen.</p>
-    <TextField label="Your name" name="name" required maxLength={40} defaultValue={profile?.learnerName ?? ""} autoComplete="given-name" />
+    <TextField label="Your name" name="name" maxLength={40} defaultValue={profile?.learnerName ?? ""} autoComplete="given-name" />
     <input type="hidden" name="persona" value={profile?.persona ?? mission.learner.persona} />
     <input type="hidden" name="topic" value={profile?.topic ?? mission.topic} />
     <div className="grid gap-2">
       <label htmlFor="goal" className="field-label">What are your goals?</label>
-      <textarea id="goal" name="goal" maxLength={200} rows={3} defaultValue={profile?.goal ?? mission.learner.goal} className="rounded-control border border-line bg-surface-muted px-4 py-3 text-sm" />
+      <span className="text-xs text-ink-muted">Optional</span>
+      <textarea id="goal" name="goal" maxLength={200} rows={3} defaultValue={profile?.goal ?? ""} className="rounded-control border border-line bg-surface-muted px-4 py-3 text-sm" />
     </div>
     <fieldset><legend className="field-label mb-2">Your experience level</legend><div className="flex gap-2">
       {["beginner", "intermediate", "advanced"].map((level) => <label key={level} className="flex-1 cursor-pointer rounded-full border border-accent px-1 py-2.5 text-center text-xs font-semibold text-accent has-checked:bg-accent has-checked:text-accent-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">

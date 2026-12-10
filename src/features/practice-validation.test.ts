@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { carryAttemptMetadata, isUsableScenario, matchesPracticeSet, practiceSetId } from "./practice-validation";
-import { frameworkQuestion, strategies } from "./framework";
+import { frameworkQuestion } from "./framework";
+import { syntheticFramework } from "./framework-test-fixture";
 
 test("a stale tab cannot submit responses against a replacement set", () => {
   const original = [{ id: "original-1" }, { id: "original-2" }];
@@ -17,7 +18,7 @@ test("attempt history and no-hints settings survive replacement/submission witho
 });
 
 test("flagged or incomplete provider questions offer recovery instead of an unanswerable quiz", () => {
-  const valid = { ...frameworkQuestion(strategies[0], 0), id: "test", check_status: "passed" as const, check_notes: null };
+  const valid = { ...frameworkQuestion(syntheticFramework().strategies[0], 0), id: "test", check_status: "passed" as const, check_notes: null };
   assert.equal(isUsableScenario(valid), true);
   assert.equal(isUsableScenario({ ...valid, prompt: "" }), false);
   assert.equal(isUsableScenario({ ...valid, choices: { A: "A hidden choice" } }), false);

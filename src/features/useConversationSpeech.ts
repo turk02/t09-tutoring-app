@@ -55,27 +55,27 @@ export function useConversationSpeech() {
     next(0);
   }
 
-  function listen(existing: string, onWords: (text: string) => void) {
+  function listen(existing: string, onWords: (text: string) => void, limit = 4000) {
     if (listening) { recognition.current?.stop(); return; }
     stop(); setNotice("");
     const Speech = (window as SpeechWindow).SpeechRecognition ?? (window as SpeechWindow).webkitSpeechRecognition;
-    if (!Speech) { setNotice("Voice input isn’t supported here. Switch to Read and Type; your scenario and words will stay."); return; }
+    if (!Speech) { setNotice("Voice input isn’t supported here. You can keep typing in this field; your words will stay."); return; }
     const rec = new Speech();
     rec.lang = "en-US"; rec.interimResults = true; rec.continuous = true;
     rec.onresult = event => {
       if (recognition.current !== rec) return;
       const words = Array.from(event.results).map(result => result[0].transcript).join(" ");
-      onWords([existing.trim(), words.trim()].filter(Boolean).join(" ").slice(0, 4000));
+      onWords([existing.trim(), words.trim()].filter(Boolean).join(" ").slice(0, limit));
     };
     rec.onerror = event => {
       if (recognition.current !== rec) return;
       setListening(false);
-      setNotice(event.error === "not-allowed" ? "Microphone access was denied. You can switch to Read and Type without losing your place." : "Voice input stopped. Try again or switch to Read and Type; your words stay here.");
+      setNotice(event.error === "not-allowed" || event.error === "service-not-allowed" ? "Microphone access was denied. You can keep typing in this field without losing your words." : "Voice input stopped. Try again or keep typing; your words stay here.");
     };
     rec.onend = () => { if (recognition.current === rec) setListening(false); };
     recognition.current = rec;
     try { rec.start(); setListening(true); setNotice("Listening… respond in your own words."); }
-    catch { setListening(false); setNotice("Voice input couldn’t start. Switch to Read and Type to continue this conversation."); }
+    catch { setListening(false); setNotice("Voice input couldn’t start. You can keep typing in this field."); }
   }
   return { speaking, listening, notice, speak, listen, stop };
 }

@@ -2,7 +2,7 @@ import type { PracticeQuestion } from "@/lib/store";
 
 /** Attempt settings survive set replacement and answer submission, not old responses. */
 export function carryAttemptMetadata(answers: Record<string, string>): Record<string, string> {
-  return Object.fromEntries(Object.entries(answers).filter(([key]) => ["__previous_session", "__no_hints", "__focus"].includes(key)));
+  return Object.fromEntries(Object.entries(answers).filter(([key]) => ["__previous_session", "__no_hints", "__focus", "__framework_revision", "__ai_consent"].includes(key)));
 }
 
 export function practiceSetId(questions: Pick<PracticeQuestion, "id">[]): string {

@@ -1,49 +1,9 @@
 {
   "questions": [
-    {
-      "type": "scenario",
-      "key_idea_id": "k3",
-      "prompt": "Your teen says ‘You never listen!’ You feel your voice rising and want to argue back. What is your best next move?",
-      "choices": null,
-      "answer": "Name that you need a pause, calm yourself, and agree to come back.",
-      "explanation": "A regulated pause with a clear return protects connection and models the skill you want to teach.",
-      "hint": "Regulate: Notice personal triggers and deliberately regulate your tone, language, expression, and body before responding."
-    },
-    {
-      "type": "scenario",
-      "key_idea_id": "k2",
-      "prompt": "Your 15-year-old comes home from school, slams their backpack down, and says ‘Nobody gets me.’ They look upset and avoid eye contact. What do you do first?",
-      "choices": null,
-      "answer": "Validate their feelings: ‘That sounds really hard. I’m here.’",
-      "explanation": "Naming the emotion offers connection without agreeing with ‘nobody gets me.’ You can discuss behavior once they feel heard.",
-      "hint": "Connect: Acknowledge your teen’s feelings and experiences without endorsing every conclusion, decision, or behavior."
-    },
-    {
-      "type": "scenario",
-      "key_idea_id": "k5",
-      "prompt": "Homework needs to be done tonight, but your teen wants a say in the plan. Which response offers meaningful choice?",
-      "choices": null,
-      "answer": "Homework needs time tonight. Would starting before or after dinner work better?",
-      "explanation": "The expectation stays clear while your teen has a real say in how to meet it.",
-      "hint": "Empower: Invite your teen’s perspective and offer meaningful choices within appropriate boundaries."
-    },
-    {
-      "type": "scenario",
-      "key_idea_id": "k1",
-      "prompt": "Your teen has stopped going to a club they used to enjoy. How do you open the conversation?",
-      "choices": null,
-      "answer": "I’ve noticed you haven’t gone lately. What has it been like for you?",
-      "explanation": "An observation and an open question invite an honest answer without assuming motives.",
-      "hint": "Understand: Ask authentic, open-ended questions without assuming motives or deciding the answer in advance."
-    },
-    {
-      "type": "scenario",
-      "key_idea_id": "k6",
-      "prompt": "After a conflict with a friend, your teen is calm and wants to talk. Which question helps them learn from it?",
-      "choices": null,
-      "answer": "What mattered to you, how did your choice affect them, and what might you try next time?",
-      "explanation": "You connect motivation, impact, and a future action without supplying all the answers.",
-      "hint": "Develop: Help your teen examine decisions, motivations, consequences, values, and possible alternatives."
-    }
+    { "type": "scenario", "key_idea_id": "k1", "prompt": "Your teen is excited about a new interest. What would you say?", "choices": null, "answer": "Open-ended practice; no model answer.", "explanation": "Use the live framework for guidance.", "hint": "Request current framework guidance." },
+    { "type": "scenario", "key_idea_id": "k2", "prompt": "Your teen disagrees with an expectation at home. What would you say?", "choices": null, "answer": "Open-ended practice; no model answer.", "explanation": "Use the live framework for guidance.", "hint": "Request current framework guidance." },
+    { "type": "scenario", "key_idea_id": "k3", "prompt": "Your teen wants to talk about weekend plans. What would you say?", "choices": null, "answer": "Open-ended practice; no model answer.", "explanation": "Use the live framework for guidance.", "hint": "Request current framework guidance." },
+    { "type": "scenario", "key_idea_id": "k4", "prompt": "You and your teen are frustrated about a misunderstanding. What would you say?", "choices": null, "answer": "Open-ended practice; no model answer.", "explanation": "Use the live framework for guidance.", "hint": "Request current framework guidance." },
+    { "type": "scenario", "key_idea_id": "k5", "prompt": "Your teen tells you about a small success. What would you say?", "choices": null, "answer": "Open-ended practice; no model answer.", "explanation": "Use the live framework for guidance.", "hint": "Request current framework guidance." }
   ]
 }

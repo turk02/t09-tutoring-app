@@ -46,3 +46,4 @@ screenshots/
 submission/
 data/sessions/
 data/profile.json
+/data/framework-cache/

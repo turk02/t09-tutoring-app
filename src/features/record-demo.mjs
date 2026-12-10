@@ -35,8 +35,6 @@ try {
   await page.locator('[data-step="save-profile"]').click();
   await page.waitForURL("**/sessions/new");
   await pause();
-  await page.locator('[data-step="use-sample"]').click();
-  await page.waitForURL("**/material");
   await page.locator('[data-step="start-practice"]').waitFor({ timeout: 60000 });
   await pause(3500);
   await shot("step-2-what-im-studying.png");

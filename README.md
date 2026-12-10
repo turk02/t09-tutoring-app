@@ -1,6 +1,7 @@
 # Speaking Teen: A Parent’s Guide
 
-A four-screen practice app for parents of teenagers. It teaches Anthony’s
+A four-screen practice app for parents of teenagers, deepening connection while
+developing values, virtues, and life skills through everyday and difficult conversations. It uses Anthony’s
 [Developmental Communication Framework](https://docs.google.com/document/d/1AtdKdS6_NxZjvmfSpoZqwloHfb_awNf_51vfRkDMuJk/edit?usp=sharing):
 15 strategies across Understand, Connect, Regulate, Guide, Empower, and Develop.
 
@@ -10,7 +11,9 @@ Use Node.js 20.9 or newer (verified with Node.js 24).
 npm install
 npm run dev
 ```
-Open the local development server at port 3000. No API keys or account are needed.
+Open the local development server at port 3000. The live framework requires an
+internet connection and access to the maintained Doc. No paid AI account is needed:
+without provider keys, clearly labeled framework-only reflections are generated locally.
 
 ## Persistent Vercel hosting
 
@@ -55,15 +58,20 @@ This checks profile and session round trips, concurrent saves, reflections,
 results, and page bytes in a random namespace, then deletes only that test data.
 
 ## Try it
-1. Enter your name and goals; save and continue.
+1. Optionally enter your name and goals; save and continue. New-user fields are blank.
 2. Explore the communication framework in **Information**, then choose a strategy in
-   **A Little Learning Before Practice** directly below it. Continue and start practice.
+   **A Little Learning Before Practice** directly below it. Both group the live strategies
+   under clickable domains. **Start Practice** goes directly to practice, without a duplicate screen.
 3. Choose **Listen and Speak**, **Work Through My Scenario**, or **Read and Type**.
-   The middle card lets you enter a situation and rehearse three conversational steps.
+   The middle card lets you type or dictate an editable situation and rehearse three conversational steps.
 4. Respond in your own words. Review each response, revise if you want, then continue.
    Switching between voice and text preserves the situation, current prompt, and draft.
-5. View your saved responses and reflection prompts, then save your closing reflection.
-   Practice Again creates a new attempt and preserves the previous responses/reflection.
+5. Request **Suggest Next Step** without advancing. **Restart Practice** resets only
+   the unfinished round; previous completed rounds/reflections stay saved.
+6. Results shows recent completed rounds newest first, without grades. Each saved
+   reflection has an editable **Email Reflection to Myself** draft: its body contains
+   only that selected reflection, never the full transcript. You choose the recipient
+   and explicitly send from your email app. Practice Again preserves earlier rounds.
 
 Voice uses browser speech synthesis and continuous speech recognition. Voice quality
 and microphone support depend on the browser/device. Scenarios are read in short,
@@ -77,21 +85,62 @@ development or private Vercel Blob in production (see deployment configuration a
 This is a shared, no-account workspace: visitors can see the same saved profile and
 practice data. Use sample details, not private family information.
 
-## Content and feedback
-Information presents the six-domain, 15-strategy Developmental Communication Framework;
-there are no material-upload controls in this flow. Authored framework practice uses
-five open-ended situations. Custom practice keeps the parent’s situation across three
-prompts about connection, values/life skills, and a collaborative next step.
+## Maintained framework and server-side coaching
+The Google Doc is the only maintained teaching source. Every opening of Information
+and every guidance/reflection request refreshes it with `cache: no-store`. It must
+parse into fifteen strategies across all six domains before being accepted. The
+verified snapshot (including the complete introduction and revision hash) is persisted
+in private Blob under `framework-cache/`, or `DATA_DIR/framework-cache/` locally.
+Refresh failures use the last verified snapshot for that same Doc with a visible
+status note. With no verified version, the app says guidance is temporarily unavailable;
+there is no bundled teaching fallback or invented model response.
 
-Responses receive reflection prompts, not an automated right/wrong score, model answer,
-or prediction of a real teen’s reaction. Existing completed multiple-choice attempts
-remain readable in their original results view; unfinished ones convert to open prompts.
+The owner supplied a link already readable without sign-in. By default the server
+reads its text export using that existing sharing permission; **it does not make
+the Doc public or change permissions**. For a private Doc, optionally configure
+`GOOGLE_DOCS_CREDENTIALS_JSON` (or `GOOGLE_SERVICE_ACCOUNT_JSON`) with Google auth
+credentials authorized to read it; these use the read-only Docs API instead. Authorized
+user OAuth credentials are supported as well as service accounts. Secrets remain server-side.
+If the Doc is made private without credentials, only a previously verified cache can be used.
 
-Optional provider configuration is documented in `.env.example`. Keep names out of AI
-requests; do not commit keys. Normal framework/custom practice uses in-app reflection.
-Keep the deployment mock-only: the inherited evaluation API can still grade saved
-drafts if invoked directly and needs a separate kit-core authorization/consent change
-before enabling a real provider.
+Set server-only `GROQ_API_KEY` for Groq's OpenAI-compatible API. Groq is preferred
+over OpenAI when both keys exist. The default model is `llama-3.3-70b-versatile`,
+overridable through `GROQ_MODEL`. Optional `OPENAI_API_KEY` enables OpenAI when
+Groq is absent; `REFLECTION_AI_PROVIDER=openai` selects it explicitly. An explicitly
+selected Groq provider never silently falls through to a paid OpenAI key. OpenAI's
+Responses API uses `store: false` and supports `OPENAI_REFLECTION_MODEL`.
+No keys, or `REFLECTION_AI_PROVIDER=framework`, uses a deterministic, clearly labeled
+source-based reflection/next step, not a pretend AI answer. Provider errors preserve
+the round and offer retry; they do not fabricate a framework response.
+
+External coaching requires per-round consent. It receives the current framework
+and relevant actual scenario/responses/draft, without a separate name field; the
+entered name is redacted from conversation text and added locally to the reflection.
+Generated reflections must quote the parent's actual words and contain the required
+supportive three sentences, not scores or verdicts. The first saved generated reflection
+is immutable. Personal reflection notes remain separately editable. Legacy completed
+rounds also display without grades; old unfinished choice questions become open prompts.
+
+Keep `AI_PROVIDER=mock`: the locked kit grading endpoints are separate from the new
+coaching path and still have inherited authorization/consent limitations. Normal
+Speaking Teen practice never calls those grading jobs. Kit fixtures only satisfy the
+locked submission contract; they contain no duplicate framework teaching content.
+
+### Verify live edits without a redeploy
+Use a separate local text copy of the live export and a local HTTP server for it.
+Set a distinct `GOOGLE_FRAMEWORK_DOCUMENT_ID=isolated-test-copy` and
+`FRAMEWORK_TEST_SOURCE_URL=http://127.0.0.1:8099/framework.txt` before starting the app
+with an isolated `DATA_DIR`. The override accepts only loopback URLs, requires a
+non-production Doc ID, and is disabled on Vercel. Open Information and request a
+next step, edit the served copy, then repeat both actions without restarting the app.
+Restore the test text afterward. Never edit the owner's source for this test.
+
+Unit verification (including refresh, persistent verified-cache fallback, no-source
+unavailability, source body edits changing guidance, provider privacy, selected-only
+email payloads, and newest-first round preservation):
+```sh
+node --conditions=react-server --import=tsx --test src/features/*.test.ts
+```
 
 ## Structure and checks
 Four stages stay in order: `/onboard` → `/sessions/new` and

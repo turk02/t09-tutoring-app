@@ -7,7 +7,6 @@ import { saveProfile } from "@/lib/store";
 export async function saveOnboarding(form: FormData): Promise<void> {
   const clean = (key: string, max: number) => String(form.get(key) ?? "").trim().slice(0, max);
   const learnerName = clean("name", 40);
-  if (!learnerName) return;
   await saveProfile({
     learnerName,
     persona: clean("persona", 200),
