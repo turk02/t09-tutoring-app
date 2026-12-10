@@ -7,6 +7,7 @@ import { syntheticFramework } from "./framework-test-fixture";
 test("Groq and OpenAI stay server-side, redact names, validate real response quotes, and never silently switch to a paid provider", async () => {
   const originalEnv = { ...process.env };
   const originalFetch = global.fetch;
+  const originalWarn = console.warn;
   const framework = syntheticFramework();
   const context = { name: "Sample Parent", situation: "Sample Parent and their teen discuss a routine", prompt: "What would you say?", responses: ["I want to listen first"] };
   let calls = 0;
@@ -33,6 +34,14 @@ test("Groq and OpenAI stay server-side, redact names, validate real response quo
       return Response.json({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify({ strategyId: framework.strategies[0].id, step: "Try one concrete test step.", why: "The current test source supports it." }) } }] });
     };
     assert.equal((await nextStep(framework, context)).provider, "groq");
+    const warnings: unknown[][] = [];
+    console.warn = (...args: unknown[]) => { warnings.push(args); };
+    global.fetch = async () => new Response("private provider body must never be logged", { status: 401, headers: { "x-request-id": "test-request-id" } });
+    await assert.rejects(nextStep(framework, context), /temporarily unavailable/);
+    assert.deepEqual(warnings, [["speaking_teen_coach_http_failure", { provider: "groq", purpose: "guidance", status: 401, requestId: "test-request-id" }]]);
+    assert.ok(!JSON.stringify(warnings).includes("private provider body"));
+    assert.ok(!JSON.stringify(warnings).includes("Sample Parent"));
+    assert.ok(!JSON.stringify(warnings).includes("unit-groq"));
     process.env.REFLECTION_AI_PROVIDER = "openai";
     global.fetch = async (url, init) => {
       calls++;
@@ -47,5 +56,5 @@ test("Groq and OpenAI stay server-side, redact names, validate real response quo
     assert.equal(reflected.provider, "openai");
     assert.match(reflected.text, /^Sample Parent, you made time/);
     assert.equal(calls, 2);
-  } finally { global.fetch = originalFetch; process.env = originalEnv; }
+  } finally { global.fetch = originalFetch; console.warn = originalWarn; process.env = originalEnv; }
 });

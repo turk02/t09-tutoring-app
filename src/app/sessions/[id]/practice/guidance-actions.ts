@@ -3,7 +3,7 @@ import { getProfile, getSession } from "@/lib/store";
 import { getLiveFramework } from "@/features/live-framework";
 import { nextStep } from "@/features/framework-coach";
 import { matchesPracticeSet } from "@/features/practice-validation";
-import { usesExternalAI } from "@/features/coach-config";
+import { coachingProvider, usesExternalAI } from "@/features/coach-config";
 
 export async function suggestNextStep(sessionId: string, set: string, questionId: string | null, situation: string, draft: string) {
   const session = await getSession(sessionId);
@@ -22,5 +22,8 @@ export async function suggestNextStep(sessionId: string, set: string, questionId
     const suggestion = await nextStep(snapshot, { situation: currentSituation, prompt: q?.prompt ?? "Preparing to begin this conversation", name: profile?.learnerName ?? "",
       responses: questionId ? session.practice.questions.map(q => session.answers[q.id]).filter(Boolean) : [], draft: String(draft).slice(0, 4000) });
     return { suggestion, stale };
-  } catch { return { error: "Guidance is temporarily unavailable. You can keep typing or try again later." }; }
+  } catch (error) {
+    console.warn("speaking_teen_guidance_failure", { provider: coachingProvider(), type: error instanceof Error ? error.name : "unknown" });
+    return { error: "Guidance is temporarily unavailable. You can keep typing or try again later." };
+  }
 }

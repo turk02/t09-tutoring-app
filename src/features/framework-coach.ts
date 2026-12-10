@@ -32,7 +32,11 @@ async function askOpenAI(framework: FrameworkSnapshot, context: Context, purpose
         { role: "user", content: input },
       ], response_format: { type: "json_object" }, max_completion_tokens: 1000 }),
     });
-    if (!response.ok) throw new Error("AI coaching is temporarily unavailable.");
+    if (!response.ok) {
+      // Never log the credential, request body, provider body or conversation.
+      console.warn("speaking_teen_coach_http_failure", { provider, purpose, status: response.status, requestId: response.headers.get("x-request-id") });
+      throw new Error("AI coaching is temporarily unavailable.");
+    }
     const payload = await response.json() as { choices?: { finish_reason?: string; message?: { content?: string } }[] };
     if (payload.choices?.[0]?.finish_reason !== "stop") throw new Error("AI coaching did not finish.");
     const result = JSON.parse(payload.choices[0].message?.content ?? "") as Record<string, string>;
@@ -48,7 +52,10 @@ async function askOpenAI(framework: FrameworkSnapshot, context: Context, purpose
         schema: { type: "object", properties, required: Object.keys(properties), additionalProperties: false } } },
     }),
   });
-  if (!response.ok) throw new Error("ChatGPT is temporarily unavailable.");
+  if (!response.ok) {
+    console.warn("speaking_teen_coach_http_failure", { provider, purpose, status: response.status, requestId: response.headers.get("x-request-id") });
+    throw new Error("ChatGPT is temporarily unavailable.");
+  }
   const payload = await response.json() as { status: string; output?: { type: string; content?: { type: string; text?: string }[] }[] };
   if (payload.status !== "completed") throw new Error("ChatGPT did not finish. Please try again.");
   const text = payload.output?.filter(o => o.type === "message").flatMap(o => o.content ?? []).filter(c => c.type === "output_text").map(c => c.text ?? "").join("");
