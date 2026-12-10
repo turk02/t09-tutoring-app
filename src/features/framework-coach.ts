@@ -88,7 +88,7 @@ export async function evaluateParentResponse(framework: FrameworkSnapshot, conte
     if (typeof result.evidence === "string" && response.includes(result.evidence) && result.evidence.length > 160) result.evidence = result.evidence.slice(0, 160).replace(/\s+\S*$/, "").trim();
     // Display the model-selected verified quotation even if its explanation
     // paraphrases it. A stray explanation is not an optional rewrite.
-    if (typeof result.need === "string" && result.need.trim() && typeof result.evidence === "string" && !`${result.need} ${result.progress}`.includes(result.evidence)) result.need = `“${result.evidence}” — ${result.need}`;
+    if (typeof result.need === "string" && result.need.trim() && typeof result.evidence === "string" && ![`${result.need} ${result.progress}`].some(s => s.includes(`“${result.evidence}”`) || s.includes(`"${result.evidence}"`))) result.need = `“${result.evidence}” — ${result.need}`;
     if (result.revision === "") result.why = "";
     const source = expertGuidance.find(s => s.id === result.sourceId);
     const strategy = framework.strategies.find(s => s.id === result.strategyId);
