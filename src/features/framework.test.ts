@@ -33,6 +33,8 @@ test("live strategies create valid open-ended everyday and difficult practice, w
   const strategies = syntheticFramework().strategies;
   const questions = strategies.slice(0, 5).map(frameworkQuestion);
   assert.equal(new Set(questions.map(q => q.prompt)).size, 5);
+  assert.ok(frameworkQuestion(strategies[0], 0).prompt.includes(strategies[0].title));
+  assert.notEqual(frameworkQuestion(strategies[0], 0).prompt, frameworkQuestion(strategies[1], 0).prompt, "Changing focus changes the exercise, not only hidden metadata");
   for (const q of questions) {
     const checked = checkPractice({ questions: [q] }, { count: 1, questionTypes: ["scenario"], keyIdeaIds: domains.map((_, i) => `k${i + 1}`) });
     assert.deepEqual(checked.problems, []);
