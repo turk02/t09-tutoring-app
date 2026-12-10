@@ -86,21 +86,19 @@ export async function evaluateParentResponse(framework: FrameworkSnapshot, conte
     // Shorten only an already verified exact quotation; never repair an invented
     // quote. Keep the displayed excerpt concise at a word boundary.
     if (typeof result.evidence === "string" && response.includes(result.evidence) && result.evidence.length > 160) result.evidence = result.evidence.slice(0, 160).replace(/\s+\S*$/, "").trim();
-    // Display the model-selected verified quotation even if its explanation
-    // paraphrases it. A stray explanation is not an optional rewrite.
-    if (typeof result.need === "string" && result.need.trim() && typeof result.evidence === "string" && ![`${result.need} ${result.progress}`].some(s => s.includes(`“${result.evidence}”`) || s.includes(`"${result.evidence}"`))) result.need = `“${result.evidence}” — ${result.need}`;
+    // Evidence is displayed separately, so formatting cannot expand or mask
+    // an empty explanation. A stray why is not an optional rewrite.
     if (result.revision === "") result.why = "";
     const source = expertGuidance.find(s => s.id === result.sourceId);
     const strategy = framework.strategies.find(s => s.id === result.strategyId);
     if (!source || !strategy || !result.evidence?.trim() || result.evidence.length > 180 || !response.includes(result.evidence) ||
-      !`${result.need} ${result.progress}`.includes(result.evidence) ||
       ["need", "progress"].some(k => typeof result[k] !== "string" || !result[k].trim() || result[k].length > 600) ||
       typeof result.revision !== "string" || typeof result.why !== "string" || result.revision.length > 350 || result.why.length > 300 ||
       Boolean(result.revision.trim()) !== Boolean(result.why.trim())) {
       if (attempt === 0) continue;
       throw new Error("A grounded evaluation is temporarily unavailable.");
     }
-    return { focus: `${strategy.domain}: ${strategy.title}`, need: result.need, progress: result.progress,
+    return { focus: `${strategy.domain}: ${strategy.title}`, evidence: result.evidence, need: result.need, progress: result.progress,
       revision: result.revision, why: result.why, source: { title: source.title, url: source.url }, provider, frameworkRevision: framework.revision };
   }
   throw new Error("A grounded evaluation is temporarily unavailable.");

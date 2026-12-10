@@ -196,6 +196,7 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
           <h2 className="font-bold">A Moment to Notice</h2>
           {feedback ? <div data-feedback-provider={feedback.provider} className="mt-3 grid gap-3">
             <p className="text-xs font-semibold">Focus area: {feedback.focus}</p>
+            {feedback.evidence && <p>Your words: “{feedback.evidence}”</p>}
             <div><h3 className="font-bold">What might your teen need, and did your response address it?</h3><p className="mt-1">{feedback.need}</p></div>
             <div><h3 className="font-bold">Did your response move the situation forward?</h3><p className="mt-1">{feedback.progress}</p></div>
             {feedback.revision ? <div><h3 className="font-bold">One optional revision</h3><p className="mt-1">“{feedback.revision}”</p><p className="mt-1">{feedback.why}</p></div> : <p>You can continue with this response—no rewrite needed.</p>}

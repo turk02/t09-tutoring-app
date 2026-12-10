@@ -1,5 +1,5 @@
 export interface ResponseFeedback {
-  focus: string; need: string; progress: string; revision: string; why: string;
+  focus: string; evidence?: string; need: string; progress: string; revision: string; why: string;
   source: { title: string; url: string }; provider: "groq" | "openai";
   frameworkRevision: string; stale: boolean;
 }

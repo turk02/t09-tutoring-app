@@ -46,11 +46,13 @@ test("evaluation includes vetted grounding, exact response evidence and no names
     const originalNeed = result.need;
     result.evidence = "?"; result.need = "Your teen may need clarification."; result.why = "A stray explanation without a revision.";
     const brief = await evaluateParentResponse(framework, { ...context, responses: ["?"] });
-    assert.match(brief.need, /\?/);
+    assert.equal(brief.evidence, "?");
     assert.equal(brief.why, "");
     result.evidence = response.repeat(5);
+    result.need = "N".repeat(590);
     const long = await evaluateParentResponse(framework, { ...context, responses: [result.evidence] });
-    assert.ok(long.need.length < 600);
+    assert.equal(long.need.length, 590);
+    assert.ok(long.evidence.length <= 160);
     result.need = originalNeed; result.why = "";
     result.evidence = "invented quote";
     await assert.rejects(evaluateParentResponse(framework, context));
