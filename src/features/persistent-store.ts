@@ -5,6 +5,7 @@
  */
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { io } from "next/cache";
 import { BlobPreconditionFailedError, get, list, put } from "@vercel/blob";
 import * as local from "../lib/store";
 import type { Material, Profile, Session, SessionSummary } from "../lib/store";
@@ -37,6 +38,9 @@ function validatePage(id: string, n: number) {
 const pagePath = (id: string, n: number) => `${root()}sessions/${id}/pages/page-${n}.jpg`;
 
 async function readJson<T>(pathname: string): Promise<{ value: T; etag: string } | null> {
+  // Blob authentication reads the clock before fetch. With Cache Components,
+  // declare request-time IO before entering the SDK (including on Vercel builds).
+  await io();
   // Private Blob's origin reads avoid stale CDN data immediately after a save.
   // Only a real 404 becomes null: auth/network errors must not look like data loss.
   const result = await get(pathname, { access: "private", useCache: false });
@@ -54,6 +58,7 @@ async function writeJson(pathname: string, value: unknown, etag?: string, overwr
 }
 
 async function paths(prefix: string) {
+  await io();
   const out: string[] = [];
   let cursor: string | undefined;
   do {
@@ -146,6 +151,7 @@ export async function savePage(id: string, n: number, buf: Buffer) {
 export async function readPage(id: string, n: number): Promise<Buffer> {
   validatePage(id, n);
   if (!remote()) return local.readPage(id, n);
+  await io();
   const result = await get(pagePath(id, n), { access: "private", useCache: false });
   if (!result?.stream) throw new Error("Page not found");
   return Buffer.from(await new Response(result.stream).arrayBuffer());
