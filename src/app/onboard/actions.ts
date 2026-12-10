@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { saveProfile } from "@/lib/store";
+import { mission } from "@mission";
 
 /** Saves who the app is for (data/profile.json), then home. */
 export async function saveOnboarding(form: FormData): Promise<void> {
@@ -12,7 +13,7 @@ export async function saveOnboarding(form: FormData): Promise<void> {
     persona: clean("persona", 200),
     goal: clean("goal", 200),
     topic: clean("topic", 120),
-    level: clean("level", 20),
+    level: clean("level", 20) || mission.level,
     createdAt: new Date().toISOString(),
   });
   redirect("/sessions/new");
