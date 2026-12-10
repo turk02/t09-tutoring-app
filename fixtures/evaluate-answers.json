@@ -1,0 +1,5 @@
+{
+  "items": [{ "result": "almost", "feedback": "Legacy kit fixture only; the learner flow saves own-word responses without grading." }],
+  "summary": "The learner flow requests a saved reflection using the current framework instead of this legacy evaluation fixture.",
+  "next_steps": ["Return to Speaking Teen to request a current framework reflection."]
+}
