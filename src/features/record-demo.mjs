@@ -42,17 +42,17 @@ try {
   await page.waitForURL("**/practice");
   await page.getByRole("button", { name: "Read and Type", exact: true }).click();
   await pause();
-  await page.getByRole("button", { name: "Use the current five scenarios", exact: true }).click();
+  await page.getByRole("button", { name: "Begin Practice →", exact: true }).click();
   await page.locator('[data-question-type]').waitFor();
   const count = await page.locator('input[name^="q_"]').count();
   for (let i = 0; i < count; i++) {
-    await page.getByText(`Scenario ${i + 1} of ${count}`, { exact: true }).waitFor();
+    await page.getByText(`Conversation ${i + 1} of ${count}`, { exact: true }).waitFor();
     await page.getByLabel("Your response").fill("I hear that this matters to you. Tell me more about how you see it, and let’s find a next step together.");
     await page.getByRole("button", { name: "Submit Response →", exact: true }).click();
-    await page.getByText("A moment to notice", { exact: true }).waitFor();
+    await page.getByText("A Moment to Notice", { exact: true }).waitFor();
     await pause();
     if (i === 0) await shot("step-3-practice.png");
-    if (i < count - 1) await page.getByRole("button", { name: "Next scenario →", exact: true }).click();
+    if (i < count - 1) await page.getByRole("button", { name: "Next conversation →", exact: true }).click();
   }
   await page.locator('[data-step="submit-answers"]').click();
   await page.waitForURL("**/results");
