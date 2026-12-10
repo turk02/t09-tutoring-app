@@ -20,6 +20,8 @@ test("Groq and OpenAI stay server-side, redact names, validate real response quo
     assert.equal(fallback.provider, "framework");
     assert.match(fallback.text, /I want to listen first/);
     assert.equal((await nextStep(framework, context)).provider, "framework");
+    const punctuated = { ...framework, strategies: framework.strategies.map(s => ({ ...s, title: `${s.title}?` })) };
+    assert.equal((await reflectOnRound(punctuated, context)).provider, "framework", "A maintained title with punctuation must still produce a three-sentence reflection");
     process.env.GROQ_API_KEY = "unit-groq-not-a-secret";
     global.fetch = async (url, init) => {
       calls++;

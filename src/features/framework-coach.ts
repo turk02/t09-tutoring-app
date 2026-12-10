@@ -69,7 +69,7 @@ export async function reflectOnRound(framework: FrameworkSnapshot, context: Cont
     const excerpt = responses.flatMap(r => r.split(/[.!?\n]/)).map(s => s.trim()).find(Boolean)?.slice(0, 110).trim();
     if (!excerpt) throw new Error("A response is needed for reflection");
     const strategy = matchingStrategy(framework, `${context.situation} ${responses.join(" ")}`);
-    const observation = `you have a starting point for exploring ${strategy.title.toLowerCase()}`;
+    const observation = `you have a starting point for exploring ${strategy.title.replace(/[.!?\n]+/g, " ").trim().toLowerCase()}`;
     return { text: composeReflection(context.name, excerpt, observation, "How might you adapt those words as your teen’s needs and your own needs evolve?", responses), strategy: strategy.title, provider: "framework" as const };
   }
   const result = await askOpenAI(framework, context, "reflection");
