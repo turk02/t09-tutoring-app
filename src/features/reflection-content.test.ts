@@ -15,6 +15,11 @@ test("a supportive three-sentence reflection quotes actual words, uses the name 
   assert.match(composeReflection("", words, "you left room to listen", question, [words]), /^You made/);
   assert.throws(() => composeReflection("", "invented response", "you left room to listen", question, [words]));
   assert.throws(() => composeReflection("", words, "your response was correct", question, [words]));
+  const concreteQuestion = "How might you adjust that collaborative tone as the teen’s confidence grows and your own financial limits shift?";
+  const concrete = composeReflection("", words, "You frame the budget as a joint decision rather than a directive", concreteQuestion, [words]);
+  assert.ok(concrete.endsWith(concreteQuestion), "Real provider questions about concrete changing needs must not require a literal keyword");
+  assert.ok(concrete.includes("you frame the budget"));
+  assert.equal(concrete.match(/[.!?]/g)?.length, 3);
   assert.equal(withoutParentName("Sam Rivera said Sam would listen to Rivera.", "Sam Rivera"), "[parent] said [parent] would listen to [parent].");
 });
 

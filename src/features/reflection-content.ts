@@ -11,9 +11,11 @@ export function withoutParentName(text: string, name: string) {
 
 export function composeReflection(name: string, excerpt: string, observation: string, question: string, responses: string[]): string {
   if (!excerpt.trim() || excerpt.length > 120 || /[.!?\n]/.test(excerpt) || !responses.some(r => r.includes(excerpt))) throw new Error("Reflection must quote the parent's own response.");
-  const note = observation.trim().replace(/[.!?]+$/, "");
+  const note = observation.trim().replace(/[.!?]+$/, "").replace(/^You\b/, "you");
   if (!note || note.length > 200 || /[.!?\n]/.test(note) || /\b(score|grade|correct|incorrect|wrong|perfect|excellent)\b/i.test(note)) throw new Error("Reflection must be supportive, not evaluative.");
-  if (question.length > 260 || !question.endsWith("?") || question.split("?").length !== 2 || /[.!\n]/.test(question) || !/needs?/i.test(question) || !/(evolv|chang)/i.test(question) || !/teen/i.test(question) || !/(your own|your needs|both)/i.test(question)) throw new Error("Reflection needs one gentle question about evolving needs.");
+  // Concrete needs may be described as confidence growing or financial limits
+  // shifting; requiring the literal word "needs" rejects valid natural questions.
+  if (question.length > 260 || !question.endsWith("?") || question.split("?").length !== 2 || /[.!\n]/.test(question) || !/(evolv|chang|grow|shift|adapt|adjust)/i.test(question) || !/teen/i.test(question) || !/(your own|your needs|both)/i.test(question)) throw new Error("Reflection needs one gentle question about evolving needs.");
   const first = `${name.trim() ? `${name.trim()}, you` : "You"} made time to invest in your relationship, even though these conversations can be hard.`;
   return `${first} There is no single right response; in your words “${excerpt},” ${note}. ${question}`;
 }
