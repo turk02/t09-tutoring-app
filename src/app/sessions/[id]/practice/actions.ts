@@ -130,6 +130,6 @@ export async function submitAnswers(sessionId: string, form: FormData): Promise<
     if (!matchesPracticeSet(s.practice.questions, form.get("practice_set"))) throw new Error("This practice set changed. Reload before submitting.");
     return completeOpenPractice(s, answers);
   });
-  if (completed.answers.__ai_consent === "yes" || !usesExternalAI()) await generateRoundReflection(sessionId);
+  if ((form.get("current_ai_consent") === "yes" && completed.answers.__ai_consent === "yes") || !usesExternalAI()) await generateRoundReflection(sessionId);
   redirect(`/sessions/${sessionId}/results`);
 }

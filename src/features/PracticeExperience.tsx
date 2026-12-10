@@ -105,7 +105,7 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
   async function requestStep() {
     speech.stop(); setBusy(true); setError("");
     try {
-      const result = await suggestNextStep(sessionId, practiceSetId(questions), started ? q?.id ?? null : null, scenario, answer);
+      const result = await suggestNextStep(sessionId, practiceSetId(questions), started ? q?.id ?? null : null, scenario, answer, consent);
       if (result.error) setError(result.error);
       else if (result.suggestion) setSuggestion({ ...result.suggestion, stale: result.stale });
     } catch { setError("Guidance is temporarily unavailable. Your words are still here."); }
@@ -128,6 +128,7 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
   }}>
     <input type="hidden" name="practice_set" value={practiceSetId(questions)} />
     <input type="hidden" name="practice_hints" value={noHints ? "off" : "on"} />
+    <input type="hidden" name="current_ai_consent" value={consent ? "yes" : "no"} />
     <Card>
       <h1 className="mb-3 font-display text-lg font-extrabold">{parentName ? `${parentName}, how` : "How"} would you like to practice?</h1>
       {started && <Button variant="quiet" disabled={busy} className="mb-3" onClick={() => { speech.stop(); setConfirmRestart(true); }}>Restart Practice</Button>}

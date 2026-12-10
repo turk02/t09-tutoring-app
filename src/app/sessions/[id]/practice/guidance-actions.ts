@@ -5,10 +5,10 @@ import { nextStep } from "@/features/framework-coach";
 import { matchesPracticeSet } from "@/features/practice-validation";
 import { coachingProvider, usesExternalAI } from "@/features/coach-config";
 
-export async function suggestNextStep(sessionId: string, set: string, questionId: string | null, situation: string, draft: string) {
+export async function suggestNextStep(sessionId: string, set: string, questionId: string | null, situation: string, draft: string, consent = false) {
   const session = await getSession(sessionId);
   if (!session || session.status === "completed" || !matchesPracticeSet(session.practice.questions, set)) return { error: "This round changed. Reload before requesting guidance." };
-  if (usesExternalAI() && session.answers.__ai_consent !== "yes") return { error: "Allow the AI coach to use this round's words before requesting guidance." };
+  if (usesExternalAI() && (consent !== true || session.answers.__ai_consent !== "yes")) return { error: "Allow the AI coach to use this round's words before requesting guidance." };
   const { snapshot, stale } = await getLiveFramework();
   if (!snapshot) return { error: "Framework guidance is temporarily unavailable. Your words are still here." };
   const q = session.practice.questions.find(q => q.id === questionId);
