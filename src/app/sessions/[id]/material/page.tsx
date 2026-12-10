@@ -16,7 +16,7 @@ async function Material({ id }: { id: string }) {
   if (!session) notFound();
   return <PageShell title="Information"><div className="grid gap-5">
     <FrameworkGuide expand />
-    <form action={startFrameworkPractice.bind(null, id)}><StrategyLearning initialFocus={session.answers.__focus}>
+    <form action={startFrameworkPractice.bind(null, id)}><StrategyLearning initialFocus={session.answers.__focus} confirmReplacement={!!session.answers.__custom_scenario || session.practice.questions.some(q => !!session.answers[q.id]?.trim())}>
       {session.material.status !== "ready" ? <ReadingMaterial sessionId={id} status={session.material.status} error={session.material.error} /> :
         <Button size="lg" type="submit" data-step="start-practice" className="w-full">Start Practice →</Button>}
     </StrategyLearning></form>

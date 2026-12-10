@@ -35,7 +35,10 @@ export async function startFrameworkPractice(sessionId: string, form: FormData):
   if (!session) redirect("/sessions/new");
   if (session.status === "completed") redirect(`/sessions/${sessionId}/results`);
   const focus = String(form.get("focus") ?? "validate");
-  if (session.practice.status !== "ready" || focus !== (session.answers.__focus ?? "validate")) await chooseFrameworkPractice(sessionId, focus);
+  const changingFocus = focus !== (session.answers.__focus ?? "validate");
+  const hasSavedResponses = !!session.answers.__custom_scenario || session.practice.questions.some(q => !!session.answers[q.id]?.trim());
+  if (changingFocus && hasSavedResponses && form.get("replace_confirmed") !== "yes") redirect(`/sessions/${sessionId}/material`);
+  if (session.practice.status !== "ready" || changingFocus) await chooseFrameworkPractice(sessionId, focus);
   redirect(`/sessions/${sessionId}/practice`);
 }
 
