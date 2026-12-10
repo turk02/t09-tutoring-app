@@ -37,13 +37,26 @@ function validatePage(id: string, n: number) {
 }
 const pagePath = (id: string, n: number) => `${root()}sessions/${id}/pages/page-${n}.jpg`;
 
+function freshReadOptions() {
+  return {
+    access: "private" as const,
+    useCache: false,
+    // Compressed JSON responses have weak ETags (W/...), unsuitable for ifMatch.
+    // Identity responses preserve the strong object ETag required by CAS writes.
+    headers: { "accept-encoding": "identity" },
+    // Also opt out of Next/React fetch deduplication for read-after-write/retries.
+    // Blob's useCache flag bypasses its CDN, not framework request memoization.
+    abortSignal: AbortSignal.timeout(30_000),
+  };
+}
+
 async function readJson<T>(pathname: string): Promise<{ value: T; etag: string } | null> {
   // Blob authentication reads the clock before fetch. With Cache Components,
   // declare request-time IO before entering the SDK (including on Vercel builds).
   await io();
   // Private Blob's origin reads avoid stale CDN data immediately after a save.
   // Only a real 404 becomes null: auth/network errors must not look like data loss.
-  const result = await get(pathname, { access: "private", useCache: false });
+  const result = await get(pathname, freshReadOptions());
   if (!result) return null;
   if (result.statusCode !== 200 || !result.stream) throw new Error("Could not read saved data");
   return { value: await new Response(result.stream).json() as T, etag: result.blob.etag };
@@ -152,7 +165,7 @@ export async function readPage(id: string, n: number): Promise<Buffer> {
   validatePage(id, n);
   if (!remote()) return local.readPage(id, n);
   await io();
-  const result = await get(pagePath(id, n), { access: "private", useCache: false });
+  const result = await get(pagePath(id, n), freshReadOptions());
   if (!result?.stream) throw new Error("Page not found");
   return Buffer.from(await new Response(result.stream).arrayBuffer());
 }

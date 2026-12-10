@@ -18,7 +18,13 @@ test("private Blob preserves profiles, concurrent session updates, reflections, 
     const profile = { learnerName: "Sample parent", persona: "parent", goal: "Listen", topic: "Speaking Teen", level: "intermediate", createdAt: new Date().toISOString() };
     await store.saveProfile(profile);
     assert.deepEqual(await store.getProfile(), profile);
-    const session = await store.createSession({ kind: "text", title: "Storage verification", text: "Sample framework" });
+    // Real framework text is large enough for Blob's origin to compress its GET
+    // response. The adapter must still use a strong ETag for conditional writes.
+    const session = await store.createSession({ kind: "text", title: "Storage verification", text: "Sample framework. ".repeat(1500) });
+    // Mirror a job's repeated read/write cycle within one invocation.
+    await store.updateSession(session.id, s => ({ ...s, material: { ...s.material, status: "working" } }));
+    await store.updateSession(session.id, s => ({ ...s, material: { ...s.material, status: "ready", summary: "Framework read." } }));
+    assert.equal((await store.getSession(session.id))!.material.status, "ready");
     await Promise.all(Array.from({ length: 4 }, (_, n) => store.updateSession(session.id, s => ({ ...s, answers: { ...s.answers, [`answer-${n}`]: String(n) } }))));
     const updated = await store.getSession(session.id);
     assert.equal(Object.keys(updated!.answers).length, 4, "Concurrent writers must not lose answers");

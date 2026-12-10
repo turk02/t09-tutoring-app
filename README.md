@@ -24,7 +24,8 @@ redeploys. There is no automatic expiration configured.
 - The exact `@/lib/store` alias in `tsconfig.json` selects the compatible
   `src/features/persistent-store.ts` extension for pages, actions, and jobs.
   The original locked store and all other kit core files remain unchanged.
-- Reads bypass Blob's CDN cache. Session writes use ETag compare-and-swap with
+- Reads bypass Blob's CDN cache and framework fetch memoization, and request
+  identity encoding to preserve strong ETags. Session writes use compare-and-swap with
   bounded retries, so simultaneous saves do not silently erase each other.
 - Production uses the stable `speaking-teen/v1/production/` namespace; previews
   use `preview/`. `STORE_NAMESPACE` can isolate a test workspace explicitly.
