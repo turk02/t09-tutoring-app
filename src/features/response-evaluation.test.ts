@@ -33,10 +33,11 @@ test("evaluation includes vetted grounding, exact response evidence and no names
       const input = JSON.parse(body.messages[1].content);
       assert.equal(input.expertGuidance.length, 3);
       assert.equal(input.framework.revision, framework.revision);
+      assert.equal(input.selectedPracticeFocus.id, framework.strategies[0].id);
       assert.ok(!JSON.stringify(input.conversation).includes("FictionalParent"));
       return Response.json({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify(result) } }] });
     };
-    const context = { name: "FictionalParent", situation: "FictionalParent is waiting after curfew.", prompt: "What do you say?", responses: [response] };
+    const context = { name: "FictionalParent", situation: "FictionalParent is waiting after curfew.", prompt: "What do you say?", responses: [response], focus: framework.strategies[0].id };
     const feedback = await evaluateParentResponse(framework, context);
     assert.equal(feedback.provider, "groq");
     assert.equal(feedback.revision, "");

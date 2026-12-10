@@ -5,7 +5,7 @@ import { coachingProvider } from "./coach-config";
 import { frameworkNextStep, matchingStrategy } from "./framework-fallback";
 import { expertGuidance } from "./expert-guidance";
 
-interface Context { situation: string; prompt: string; responses: string[]; draft?: string; name: string }
+interface Context { situation: string; prompt: string; responses: string[]; draft?: string; name: string; focus?: string }
 function contextWithoutName(context: Context) {
   const clean = (s: string) => withoutParentName(s, context.name);
   return { situation: clean(context.situation), prompt: clean(context.prompt), responses: context.responses.map(clean), draft: clean(context.draft ?? "") };
@@ -27,7 +27,7 @@ async function askOpenAI(framework: FrameworkSnapshot, context: Context, purpose
     : purpose === "guidance"
     ? "Recommend exactly one concrete next step tailored to the current situation, prompt and actual draft/responses. Write step as one short actionable sentence (max 280 characters), then why as one brief sentence (max 280 characters) explaining why that step fits this situation and the cited framework strategy. Do not advance or invent a next turn."
     : "Supply the variable parts of a three-sentence supportive reflection. excerpt: a contiguous, exact quote from a parent's RESPONSE, not the scenario or prompt, max 120 characters, with no sentence-ending punctuation. observation: start with lowercase you and a present-tense verb; a gentle, specific, non-evaluative observation about that quote, grounded in the cited strategy, max 200 characters, a clause without sentence-ending punctuation; no praise/criticism or generic advice. question: choose one of the schema's exact questions about how the parent might adapt as BOTH their teen's needs and their own needs evolve/change. The app adds an affirmation that the parent invested in the relationship, acknowledges difficulty, and states there is no single right response. Do not duplicate those lines.";
-  const input = JSON.stringify({ framework: { revision: framework.revision, text: framework.text, strategies: framework.strategies.map(s => ({ id: s.id, title: s.title, domain: s.domain })) }, ...(purpose === "evaluation" ? { expertGuidance } : {}), conversation: contextWithoutName(context) });
+  const input = JSON.stringify({ framework: { revision: framework.revision, text: framework.text, strategies: framework.strategies.map(s => ({ id: s.id, title: s.title, domain: s.domain })) }, ...(purpose === "evaluation" ? { expertGuidance, selectedPracticeFocus: framework.strategies.find(s => s.id === context.focus) } : {}), conversation: contextWithoutName(context) });
   if (provider === "groq") {
     const model = process.env.GROQ_MODEL ?? "openai/gpt-oss-20b";
     const strict = ["openai/gpt-oss-20b", "openai/gpt-oss-120b"].includes(model);

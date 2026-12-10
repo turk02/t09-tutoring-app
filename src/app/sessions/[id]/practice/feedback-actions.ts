@@ -22,7 +22,7 @@ export async function reviewOpenResponse(sessionId: string, set: string, questio
     if (!snapshot) return { error: "Framework guidance is temporarily unavailable. Your response is saved; you can continue or retry later." };
     const feedback: ResponseFeedback = { ...await evaluateParentResponse(snapshot, {
       situation: session.answers.__custom_scenario ?? situationOnly(q.prompt), prompt: situationOnly(q.prompt),
-      name: profile?.learnerName ?? "", responses: [response],
+      name: profile?.learnerName ?? "", responses: [response], focus: session.answers.__focus,
     }), stale };
     await updateSession(sessionId, s => {
       if (s.status === "completed" || !matchesPracticeSet(s.practice.questions, set) || s.answers[questionId] !== response || s.answers[`__practiced_${questionId}`] !== "yes" || s.answers.__ai_consent !== "yes") throw new Error("The response or consent changed while reviewing.");
