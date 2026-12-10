@@ -88,8 +88,10 @@ or prediction of a real teen’s reaction. Existing completed multiple-choice at
 remain readable in their original results view; unfinished ones convert to open prompts.
 
 Optional provider configuration is documented in `.env.example`. Keep names out of AI
-requests; do not commit keys. Authored framework/custom practice does not send responses
-to an external AI for grading.
+requests; do not commit keys. Normal framework/custom practice uses in-app reflection.
+Keep the deployment mock-only: the inherited evaluation API can still grade saved
+drafts if invoked directly and needs a separate kit-core authorization/consent change
+before enabling a real provider.
 
 ## Structure and checks
 Four stages stay in order: `/onboard` → `/sessions/new` and
