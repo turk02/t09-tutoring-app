@@ -8,5 +8,5 @@ export default function ResumePracticePage() {
 }
 async function Resume() {
   const round = (await listSessions()).find(s => s.status !== "completed");
-  redirect(round ? `/sessions/${round.id}/practice` : "/sessions/new");
+  return redirect(round ? `/sessions/${round.id}/practice` : "/sessions/new");
 }
