@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { createSession, isUuid, pageCountOnDisk, updateSession } from "@/lib/store";
 import { MAX_PAGES } from "@/lib/upload/prepare";
+import { strategies } from "@/features/framework";
 
 const MAX_TEXT = 20_000;
 
@@ -47,8 +48,10 @@ export async function saveMaterial(input: {
 }
 
 /** Demo path: builds a session from the bundled sample material. */
-export async function useSample(): Promise<never> {
+export async function useSample(form: FormData): Promise<never> {
   const text = await readFile(path.join(process.cwd(), "fixtures", "sample-material.md"), "utf8");
   const session = await createSession({ kind: "text", title: "Sample material", text });
+  const focus = String(form.get("focus") ?? "validate");
+  await updateSession(session.id, s => ({ ...s, answers: { __focus: strategies.some(strategy => strategy.id === focus) ? focus : "validate" } }));
   redirect(`/sessions/${session.id}/material`);
 }

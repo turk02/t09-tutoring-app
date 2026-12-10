@@ -8,6 +8,7 @@ import { strategyForQuestion } from "@/features/framework";
 import { features } from "@/features";
 import { EvaluatingAnswers } from "./EvaluatingAnswers";
 import { tryNewSet } from "./actions";
+import { OpenPracticeResults } from "@/features/OpenPracticeResults";
 
 export const metadata: Metadata = { title: "How did I do" };
 export default function ResultsPage({ params }: PageProps<"/sessions/[id]/results">) {
@@ -20,6 +21,7 @@ async function Results({ id }: { id: string }) {
   const questions = [...session.practice.questions].sort((a, b) => a.position - b.position);
   const { results } = session;
   if (results.status !== "ready") return <PageShell title="Results"><EvaluatingAnswers sessionId={id} status={results.status} error={results.error} /></PageShell>;
+  if (session.answers.__open_practice === "yes") return <OpenPracticeResults session={session} />;
   const byId = new Map(results.items.map(i => [i.question_id, i]));
   const right = questions.filter(q => byId.get(q.id)?.result === "right");
   const missed = questions.filter(q => byId.get(q.id)?.result !== "right");

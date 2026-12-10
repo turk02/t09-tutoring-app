@@ -25,7 +25,7 @@ export interface MissionConfig {
 
 export const mission: MissionConfig = {
   appName: "Speaking Teen: A Parent’s Guide",
-  tagline: "",
+  tagline: "Connect and grow with your teen.",
   learner: {
     name: "Sam",
     persona: "a parent of a teenager who wants to communicate with care",
@@ -34,12 +34,12 @@ export const mission: MissionConfig = {
   topic: "Communication strategies with my teenager",
   level: "intermediate",
   material: {
-    kinds: ["text", "photo", "pdf"],
+    kinds: ["text"],
     prompt: "Paste notes or a link",
     examples: "Add a situation or notes you’d like to explore with your teenager…",
   },
   practice: {
-    questionTypes: ["multiple_choice"],
+    questionTypes: ["scenario"],
     count: 5,
     mode: "quiz", // "game" turns screen 3 into the team's game: see src/features/game/README.md
   },

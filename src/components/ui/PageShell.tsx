@@ -8,7 +8,7 @@ export function PageShell({ title, intro, actions, children }: { title?: ReactNo
     <header className="app-bar"><div className="app-frame">
       <div className="flex items-center justify-between gap-3">
         <Link href="/" className="app-name flex items-center gap-2">
-          <svg width="30" height="34" viewBox="0 0 28 32" fill="none" className="shrink-0" aria-hidden="true"><path d="M14 8C6-1 0 10 7 17l7 7 7-7c7-7 1-18-7-9Z" fill="#E8635A"/><path d="M9 4C6 1 2 4 4 8M16 5c1-5 8-4 7 1M5 11c0 5 5 8 9 12" stroke="#2d6a4f" strokeWidth="1.4" strokeLinecap="round"/></svg>
+          <svg width="30" height="34" viewBox="0 0 28 32" fill="none" className="shrink-0" aria-hidden="true"><path d="M5 5h18a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H12l-7 5v-5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z" fill="#edf5ef" stroke="#2d6a4f" strokeWidth="1.5"/><path d="M8 12h12M8 17h8" stroke="#2d6a4f" strokeWidth="1.5" strokeLinecap="round"/></svg>
           <span>{APP_NAME}</span>
         </Link>{actions}
       </div>

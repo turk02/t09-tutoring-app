@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getSession, isUuid, updateSession, type PracticeQuestion } from "@/lib/store";
 import { frameworkQuestion, strategies } from "@/features/framework";
 import { carryAttemptMetadata, matchesPracticeSet } from "@/features/practice-validation";
+import { completeOpenPractice, customQuestions, openQuestion, ownScenarioPrompts } from "@/features/open-practice";
 
 export async function chooseFrameworkPractice(sessionId: string, focus: string): Promise<PracticeQuestion[]> {
   if (!isUuid(sessionId)) throw new Error("Please start a session first.");
@@ -24,12 +25,50 @@ export async function chooseFrameworkPractice(sessionId: string, focus: string):
   }));
   await updateSession(sessionId, s => ({
     ...s, status: "in_progress", practice: { status: "ready", started_at: null, error: null, questions },
-    answers: carryAttemptMetadata(s.answers), results: { status: "none", started_at: null, error: null, items: [], summary: null, next_steps: [] },
+    answers: { ...carryAttemptMetadata(s.answers), __open_practice: "yes" }, results: { status: "none", started_at: null, error: null, items: [], summary: null, next_steps: [] },
   }));
   return questions;
 }
 
-/** Keep kit answer fields; only recorded responses determine the score. */
+export async function startFrameworkPractice(sessionId: string, form: FormData): Promise<void> {
+  const session = await getSession(sessionId);
+  if (!session) redirect("/sessions/new");
+  if (session.status === "completed") redirect(`/sessions/${sessionId}/results`);
+  const focus = String(form.get("focus") ?? "validate");
+  if (session.practice.status !== "ready") await chooseFrameworkPractice(sessionId, focus);
+  redirect(`/sessions/${sessionId}/practice`);
+}
+
+export async function beginOpenPractice(sessionId: string, choice?: string) {
+  if (choice === "random") await chooseFrameworkPractice(sessionId, "random");
+  const saved = await updateSession(sessionId, s => {
+    if (s.status === "completed" || s.practice.status !== "ready") throw new Error("Start a new practice first.");
+    return { ...s, practice: { ...s.practice, questions: s.practice.questions.map(openQuestion) }, answers: { ...s.answers, __open_practice: "yes", __practice_started: "yes" } };
+  });
+  return { questions: saved.practice.questions, answers: saved.answers };
+}
+
+export async function chooseOwnScenario(sessionId: string, text: string) {
+  const questions = customQuestions(String(text), ownScenarioPrompts.map(() => randomUUID()));
+  const saved = await updateSession(sessionId, s => {
+    if (s.status === "completed" || s.material.status !== "ready") throw new Error("Start a new practice first.");
+    return { ...s, practice: { status: "ready", started_at: null, error: null, questions },
+      answers: { ...carryAttemptMetadata(s.answers), __custom_scenario: String(text).trim().slice(0, 2000), __open_practice: "yes", __practice_started: "yes" },
+      results: { status: "none", started_at: null, error: null, items: [], summary: null, next_steps: [] } };
+  });
+  return { questions, answers: saved.answers };
+}
+
+export async function saveOpenResponse(sessionId: string, set: string, questionId: string, text: string, reviewed: boolean, mode: "voice" | "text") {
+  if (mode !== "voice" && mode !== "text") throw new Error("Choose voice or text.");
+  await updateSession(sessionId, s => {
+    if (s.status === "completed" || !matchesPracticeSet(s.practice.questions, set) || !s.practice.questions.some(q => q.id === questionId)) throw new Error("This practice changed. Reload before saving.");
+    return { ...s, answers: { ...s.answers, [questionId]: String(text).trim().slice(0, 4000),
+      [`__practiced_${questionId}`]: reviewed ? "yes" : "no", __open_mode: mode, __practice_started: "yes", __open_practice: "yes" } };
+  });
+}
+
+/** Preserve the kit fields while saving the parent's own words, without fake grades. */
 export async function submitAnswers(sessionId: string, form: FormData): Promise<void> {
   if (!isUuid(sessionId)) redirect("/");
   const session = await getSession(sessionId);
@@ -38,17 +77,16 @@ export async function submitAnswers(sessionId: string, form: FormData): Promise<
   if (!matchesPracticeSet(session.practice.questions, form.get("practice_set"))) {
     redirect(`/sessions/${sessionId}/practice?changed=1${form.get("practice_hints") === "off" ? "&hints=off" : ""}`);
   }
-  const answers = carryAttemptMetadata(session.answers);
+  const answers: Record<string, string> = {};
   for (const q of session.practice.questions) {
     const answer = String(form.get(`q_${q.id}`) ?? "").trim().slice(0, 4000);
-    answers[q.id] = q.type === "multiple_choice" && !q.choices?.[answer] ? "" : answer;
-    const first = String(form.get(`first_${q.id}`) ?? "").slice(0, 4000);
-    if (first) answers[`__first_${q.id}`] = first;
-    if (form.get(`hint_${q.id}`) === "yes") answers[`__hint_${q.id}`] = "yes";
+    answers[q.id] = answer;
   }
-  await updateSession(sessionId, s => ({
-    ...s, answers,
-    results: { status: "none", started_at: null, error: null, items: [], summary: null, next_steps: [] },
-  }));
+  if (Object.values(answers).some(answer => !answer)) redirect(`/sessions/${sessionId}/practice?incomplete=1`);
+  await updateSession(sessionId, s => {
+    if (s.status === "completed") return s;
+    if (!matchesPracticeSet(s.practice.questions, form.get("practice_set"))) throw new Error("This practice set changed. Reload before submitting.");
+    return completeOpenPractice(s, answers);
+  });
   redirect(`/sessions/${sessionId}/results`);
 }

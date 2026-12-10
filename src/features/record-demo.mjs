@@ -1,7 +1,7 @@
 // Prototype-aware version of the kit's standard four-screen recording flow.
 // The original scripts/ recorder stays locked and unchanged.
 // --verify checks the interactions without recording video or screenshots.
-import { mkdirSync, readFileSync, renameSync } from "node:fs";
+import { mkdirSync, renameSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -11,7 +11,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const verify = process.argv.includes("--verify");
 const outDir = path.join(root, "submission");
 const shotsDir = path.join(root, "screenshots");
-const fixture = JSON.parse(readFileSync(path.join(root, "fixtures/generate-practice.json"), "utf8")).questions;
 if (!verify) { mkdirSync(outDir, { recursive: true }); mkdirSync(shotsDir, { recursive: true }); }
 let browser, context, video, sandbox;
 let succeeded = false;
@@ -31,6 +30,7 @@ try {
   await page.goto(`${base}/onboard`, { waitUntil: "networkidle" });
   await pause(3500);
   await shot("step-1-get-to-know-me.png");
+  await page.getByLabel("Your name").fill("Demo Parent");
   await page.locator('[data-step="save-profile"]').click();
   await page.waitForURL("**/sessions/new");
   await pause();
@@ -41,37 +41,18 @@ try {
   await shot("step-2-what-im-studying.png");
   await page.locator('[data-step="start-practice"]').click();
   await page.waitForURL("**/practice");
-  await page.getByRole("button", { name: "Read & Type", exact: true }).click();
+  await page.getByRole("button", { name: "Read and Type", exact: true }).click();
   await pause();
   await page.getByRole("button", { name: "Use the current five scenarios", exact: true }).click();
-  await page.locator('[data-question-type], [data-scenario-recovery]').first().waitFor();
-  if (await page.locator('[data-scenario-recovery]').isVisible()) await page.locator('[data-scenario-recovery]').click();
   await page.locator('[data-question-type]').waitFor();
   const count = await page.locator('input[name^="q_"]').count();
   for (let i = 0; i < count; i++) {
     await page.getByText(`Scenario ${i + 1} of ${count}`, { exact: true }).waitFor();
-    const prompt = await page.locator('[data-scenario-prompt]').innerText();
-    const q = fixture.find(candidate => candidate.prompt === prompt);
-    const letters = await page.locator('fieldset .choice > span:first-child').allTextContents();
-    if (i === 0 && await page.getByText("Learn the strategy first", { exact: true }).isVisible()) {
-      await page.getByText("Learn the strategy first", { exact: true }).click();
-      await pause(3500);
-      await page.getByText("Learn the strategy first", { exact: true }).click();
-    }
+    await page.getByLabel("Your response").fill("I hear that this matters to you. Tell me more about how you see it, and let’s find a next step together.");
+    await page.getByRole("button", { name: "Reflect on my response →", exact: true }).click();
+    await page.getByText("Notice your words", { exact: true }).waitFor();
     await pause();
-    const wrong = q ? letters.find(k => k !== q.answer) : letters[0];
-    await page.locator("#typed-answer").fill(i === 0 ? wrong : q?.answer ?? letters[0]);
-    await page.getByRole("button", { name: "Submit Answer →", exact: true }).click();
-    await pause();
-    if (i === 0) {
-      await shot("step-3-practice.png");
-      if (await page.getByRole("button", { name: "Try Again", exact: true }).isVisible()) {
-        await page.getByRole("button", { name: "Try Again", exact: true }).click();
-        await page.locator("#typed-answer").fill(q?.answer ?? letters.find(k => k !== wrong));
-        await page.getByRole("button", { name: "Submit Answer →", exact: true }).click();
-        await pause();
-      }
-    }
+    if (i === 0) await shot("step-3-practice.png");
     if (i < count - 1) await page.getByRole("button", { name: "Next scenario →", exact: true }).click();
   }
   await page.locator('[data-step="submit-answers"]').click();

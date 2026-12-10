@@ -167,8 +167,8 @@ export function strategyForQuestion(q: { prompt: string }) {
 }
 export function frameworkQuestion(strategy: Strategy, index: number) {
   return {
-    type: "multiple_choice" as const, key_idea_id: `k${domains.indexOf(strategy.domain) + 1}`,
-    prompt: strategy.scenario, choices: strategy.choices, answer: strategy.answer,
+    type: "scenario" as const, key_idea_id: `k${domains.indexOf(strategy.domain) + 1}`,
+    prompt: strategy.scenario, choices: null, answer: strategy.choices[strategy.answer],
     explanation: strategy.reasons[strategy.answer], hint: `${strategy.domain}: ${strategy.what}`,
     position: index + 1,
   };

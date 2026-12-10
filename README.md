@@ -55,38 +55,41 @@ This checks profile and session round trips, concurrent saves, reflections,
 results, and page bytes in a random namespace, then deletes only that test data.
 
 ## Try it
-1. Tell the app your name, learning goal, and experience level; save and continue.
-2. Use the sample framework or attach notes/pages; review the learning material.
-3. Choose **Read & Type** or **Listen & Speak** first. Explore a strategy and its
-   what/why/when/examples, then start with it, try random scenarios, or use the current five.
-4. Select or type A–D, check your response, try a hint or retry, and complete all five.
-5. Submit answers, review your score and simulated teen reactions, and save a reflection.
-   Practice again or try without hints; each repeat saves a new attempt and preserves
-   the earlier score and reflection, accessible from the next Results screen.
+1. Enter your name and goals; save and continue.
+2. Explore the communication framework in **Information**, then choose a strategy in
+   **A Little Learning Before Practice** directly below it. Continue and start practice.
+3. Choose **Listen and Speak**, **Work Through My Scenario**, or **Read and Type**.
+   The middle card lets you enter a situation and rehearse three conversational steps.
+4. Respond in your own words. Review each response, revise if you want, then continue.
+   Switching between voice and text preserves the situation, current prompt, and draft.
+5. View your saved responses and reflection prompts, then save your closing reflection.
+   Practice Again creates a new attempt and preserves the previous responses/reflection.
 
-Voice uses browser speech synthesis/recognition. Support varies; microphone denial
-and missing speech APIs leave the complete text interaction available. Dictation
-selects option letters, not open-ended AI grading; transcripts can be matched by
-selecting a response. Your browser’s speech provider may process audio.
+Voice uses browser speech synthesis and continuous speech recognition. Voice quality
+and microphone support depend on the browser/device. Scenarios are read in short,
+paced segments; dictation enters free-form words, not option letters. Unsupported or
+denied microphone access leaves text entry available. Your browser’s speech provider
+may process audio. Real microphone transcription needs testing on a supported device.
 
 ## What is stored
-The starter stores the profile and sessions in local `data/` files, including
-responses, first attempts, hint use, and the editable reflection. It is a single-device
-workshop app, not a multi-user service. There is no account separation.
+Profiles, sessions, own-word responses, and reflections are saved in local files for
+development or private Vercel Blob in production (see deployment configuration above).
+This is a shared, no-account workspace: visitors can see the same saved profile and
+practice data. Use sample details, not private family information.
 
-## Content and offline behavior
-The default mock provider uses the supplied framework fixtures, **not arbitrary uploaded
-material**. Notes and uploaded pages are saved and can be reviewed in their session;
-they do not change offline questions. The fixed current set is generated through the kit’s
-practice pipeline. Strategy-first and random sets are drawn from 15 authored scenarios.
-Each set contains five distinct scenarios; “start with this strategy” includes that strategy
-first and four others. Examples and simulated reactions are teaching adaptations, not
-predictions of a real teen’s behavior. Results derive from actual responses, not fixture
-praise; improvement is shown only when recorded attempts or completed sessions support it.
+## Content and feedback
+Information presents the six-domain, 15-strategy Developmental Communication Framework;
+there are no material-upload controls in this flow. Authored framework practice uses
+five open-ended situations. Custom practice keeps the parent’s situation across three
+prompts about connection, values/life skills, and a collaborative next step.
+
+Responses receive reflection prompts, not an automated right/wrong score, model answer,
+or prediction of a real teen’s reaction. Existing completed multiple-choice attempts
+remain readable in their original results view; unfinished ones convert to open prompts.
 
 Optional provider configuration is documented in `.env.example`. Keep names out of AI
-requests; do not commit keys. Real-provider material extraction uses the starter pipeline;
-the explicit framework/random controls still select authored framework scenarios.
+requests; do not commit keys. Authored framework/custom practice does not send responses
+to an external AI for grading.
 
 ## Structure and checks
 Four stages stay in order: `/onboard` → `/sessions/new` and

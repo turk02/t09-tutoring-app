@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createSession, getSession, isUuid, readPage, savePage, updateSession } from "@/lib/store";
-import { chooseFrameworkPractice } from "../practice/actions";
+import { chooseFrameworkPractice, chooseOwnScenario } from "../practice/actions";
 
 /** Each repeat is a new attempt; never erase completed results or reflections. */
 export async function tryNewSet(sessionId: string, noHints = false): Promise<void> {
@@ -18,8 +18,9 @@ export async function tryNewSet(sessionId: string, noHints = false): Promise<voi
     await savePage(next.id, n, await readPage(source.id, n));
   }
   await updateSession(next.id, s => ({ ...s, material: structuredClone(source.material) }));
-  await chooseFrameworkPractice(next.id, "random");
-  await updateSession(next.id, s => ({ ...s, answers: { __previous_session: source.id, __no_hints: noHints ? "yes" : "no" } }));
+  if (source.answers.__custom_scenario) await chooseOwnScenario(next.id, source.answers.__custom_scenario);
+  else await chooseFrameworkPractice(next.id, "random");
+  await updateSession(next.id, s => ({ ...s, answers: { ...s.answers, __practice_started: "", __previous_session: source.id, __no_hints: noHints ? "yes" : "no" } }));
   redirect(`/sessions/${next.id}/practice${noHints ? "?hints=off" : ""}`);
 }
 export async function saveReflection(sessionId: string, text: string): Promise<{ ok: boolean }> {

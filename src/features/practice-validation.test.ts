@@ -19,9 +19,9 @@ test("attempt history and no-hints settings survive replacement/submission witho
 test("flagged or incomplete provider questions offer recovery instead of an unanswerable quiz", () => {
   const valid = { ...frameworkQuestion(strategies[0], 0), id: "test", check_status: "passed" as const, check_notes: null };
   assert.equal(isUsableScenario(valid), true);
-  assert.equal(isUsableScenario({ ...valid, choices: null }), false);
-  assert.equal(isUsableScenario({ ...valid, choices: { A: "Only option" } }), false);
-  assert.equal(isUsableScenario({ ...valid, answer: "Z" }), false);
+  assert.equal(isUsableScenario({ ...valid, prompt: "" }), false);
+  assert.equal(isUsableScenario({ ...valid, choices: { A: "A hidden choice" } }), false);
+  assert.equal(isUsableScenario({ ...valid, answer: "" }), false);
   assert.equal(isUsableScenario({ ...valid, check_status: "flagged" }), false);
-  assert.equal(isUsableScenario({ ...valid, type: "short_answer" }), false);
+  assert.equal(isUsableScenario({ ...valid, type: "multiple_choice" }), false);
 });

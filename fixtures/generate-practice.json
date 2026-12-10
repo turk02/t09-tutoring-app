@@ -1,72 +1,47 @@
 {
   "questions": [
     {
-      "type": "multiple_choice",
+      "type": "scenario",
       "key_idea_id": "k3",
       "prompt": "Your teen says ‘You never listen!’ You feel your voice rising and want to argue back. What is your best next move?",
-      "choices": {
-        "A": "Raise your voice so they know you are serious.",
-        "B": "End the conversation forever.",
-        "C": "Name that you need a pause, calm yourself, and agree to come back.",
-        "D": "List every time they have failed to listen."
-      },
-      "answer": "C",
+      "choices": null,
+      "answer": "Name that you need a pause, calm yourself, and agree to come back.",
       "explanation": "A regulated pause with a clear return protects connection and models the skill you want to teach.",
       "hint": "Regulate: Notice personal triggers and deliberately regulate your tone, language, expression, and body before responding."
     },
     {
-      "type": "multiple_choice",
+      "type": "scenario",
       "key_idea_id": "k2",
       "prompt": "Your 15-year-old comes home from school, slams their backpack down, and says ‘Nobody gets me.’ They look upset and avoid eye contact. What do you do first?",
-      "choices": {
-        "A": "Validate their feelings: ‘That sounds really hard. I’m here.’",
-        "B": "Ask immediately: ‘What happened at school today?’",
-        "C": "Give advice: ‘Here’s what I’d do in that situation…’",
-        "D": "Walk away without saying anything."
-      },
-      "answer": "A",
+      "choices": null,
+      "answer": "Validate their feelings: ‘That sounds really hard. I’m here.’",
       "explanation": "Naming the emotion offers connection without agreeing with ‘nobody gets me.’ You can discuss behavior once they feel heard.",
       "hint": "Connect: Acknowledge your teen’s feelings and experiences without endorsing every conclusion, decision, or behavior."
     },
     {
-      "type": "multiple_choice",
+      "type": "scenario",
       "key_idea_id": "k5",
       "prompt": "Homework needs to be done tonight, but your teen wants a say in the plan. Which response offers meaningful choice?",
-      "choices": {
-        "A": "Do it right now because I said so.",
-        "B": "You decide whether homework matters at all.",
-        "C": "Pretend to offer a choice, then reject either answer.",
-        "D": "Homework needs time tonight. Would starting before or after dinner work better?"
-      },
-      "answer": "D",
+      "choices": null,
+      "answer": "Homework needs time tonight. Would starting before or after dinner work better?",
       "explanation": "The expectation stays clear while your teen has a real say in how to meet it.",
       "hint": "Empower: Invite your teen’s perspective and offer meaningful choices within appropriate boundaries."
     },
     {
-      "type": "multiple_choice",
+      "type": "scenario",
       "key_idea_id": "k1",
       "prompt": "Your teen has stopped going to a club they used to enjoy. How do you open the conversation?",
-      "choices": {
-        "A": "You never stick with anything.",
-        "B": "You’re going back, and that’s final.",
-        "C": "I’ve noticed you haven’t gone lately. What has it been like for you?",
-        "D": "It must be because of your new friends."
-      },
-      "answer": "C",
+      "choices": null,
+      "answer": "I’ve noticed you haven’t gone lately. What has it been like for you?",
       "explanation": "An observation and an open question invite an honest answer without assuming motives.",
       "hint": "Understand: Ask authentic, open-ended questions without assuming motives or deciding the answer in advance."
     },
     {
-      "type": "multiple_choice",
+      "type": "scenario",
       "key_idea_id": "k6",
       "prompt": "After a conflict with a friend, your teen is calm and wants to talk. Which question helps them learn from it?",
-      "choices": {
-        "A": "Have you finally learned that I’m always right?",
-        "B": "What mattered to you, how did your choice affect them, and what might you try next time?",
-        "C": "Why can’t you be more like your cousin?",
-        "D": "Let me tell you exactly what your values should be."
-      },
-      "answer": "B",
+      "choices": null,
+      "answer": "What mattered to you, how did your choice affect them, and what might you try next time?",
       "explanation": "You connect motivation, impact, and a future action without supplying all the answers.",
       "hint": "Develop: Help your teen examine decisions, motivations, consequences, values, and possible alternatives."
     }

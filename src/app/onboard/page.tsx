@@ -11,12 +11,12 @@ export default function OnboardPage() {
 async function OnboardForm() {
   const profile = await getProfile();
   return <form action={saveOnboarding} className="grid gap-5">
-    {process.env.STORE_BACKEND === "blob" && <p className="rounded-control bg-surface-muted p-3 text-xs text-ink-muted">Shared practice space: saved profiles, practices, and reflections are visible to everyone using this app. Please use sample details.</p>}
-    <TextField label="Your name" name="name" required maxLength={40} defaultValue={profile?.learnerName ?? mission.learner.name} autoComplete="given-name" />
+    <p className="rounded-control bg-surface-muted p-3 text-sm text-accent">Connect and grow with your teen.</p>
+    <TextField label="Your name" name="name" required maxLength={40} defaultValue={profile?.learnerName ?? ""} autoComplete="given-name" />
     <input type="hidden" name="persona" value={profile?.persona ?? mission.learner.persona} />
-    <TextField label="What you want to learn" name="topic" maxLength={120} defaultValue={profile?.topic ?? mission.topic} />
+    <input type="hidden" name="topic" value={profile?.topic ?? mission.topic} />
     <div className="grid gap-2">
-      <label htmlFor="goal" className="field-label">Why this matters to you</label>
+      <label htmlFor="goal" className="field-label">What are your goals?</label>
       <textarea id="goal" name="goal" maxLength={200} rows={3} defaultValue={profile?.goal ?? mission.learner.goal} className="rounded-control border border-line bg-surface-muted px-4 py-3 text-sm" />
     </div>
     <fieldset><legend className="field-label mb-2">Your experience level</legend><div className="flex gap-2">
@@ -24,7 +24,7 @@ async function OnboardForm() {
         <input className="sr-only" type="radio" name="level" value={level} defaultChecked={(profile?.level ?? mission.level) === level} /><span>{level[0].toUpperCase() + level.slice(1)}</span>
       </label>)}
     </div></fieldset>
-    <p className="text-center text-xs text-ink-muted">Every conversation is a chance to connect. <span aria-hidden="true">💚</span></p>
+    <p className="text-center text-xs text-ink-muted">Every conversation is a chance to connect.</p>
     <Button type="submit" size="lg" data-step="save-profile">Save &amp; Continue →</Button>
   </form>;
 }

@@ -5,6 +5,7 @@ import { Button, Notice, PageShell } from "@/components/ui";
 import { getSession } from "@/lib/store";
 import { mission } from "@mission";
 import { PracticeExperience } from "@/features/PracticeExperience";
+import { openQuestion } from "@/features/open-practice";
 import { StartingPractice } from "./StartingPractice";
 import { submitAnswers } from "./actions";
 export const metadata: Metadata = { title: "Practice" };
@@ -21,7 +22,7 @@ async function Practice({ id, noHints, changed }: { id: string; noHints: boolean
   return <PageShell>
     {changed && <Notice tone="warning">This practice set changed in another tab. No responses were submitted or scored. Please use the current set below.</Notice>}
     {session.practice.status !== "ready" ? <StartingPractice sessionId={id} status={session.practice.status} error={session.practice.error} count={mission.practice.count} /> :
-      <PracticeExperience key={session.practice.questions.map(q => q.id).join(",")} sessionId={id} initialQuestions={session.practice.questions} noHints={noHints || session.answers.__no_hints === "yes"} action={submitAnswers.bind(null, id)}
+      <PracticeExperience key={session.practice.questions.map(q => q.id).join(",")} sessionId={id} initialQuestions={session.practice.questions.map(openQuestion)} initialAnswers={session.answers} noHints={noHints || session.answers.__no_hints === "yes"} action={submitAnswers.bind(null, id)}
         submit={<Button type="submit" size="lg" className="w-full" data-step="submit-answers">Submit answers · How did I do? →</Button>} />}
   </PageShell>;
 }

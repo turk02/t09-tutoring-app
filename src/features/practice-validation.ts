@@ -2,7 +2,7 @@ import type { PracticeQuestion } from "@/lib/store";
 
 /** Attempt settings survive set replacement and answer submission, not old responses. */
 export function carryAttemptMetadata(answers: Record<string, string>): Record<string, string> {
-  return Object.fromEntries(Object.entries(answers).filter(([key]) => key === "__previous_session" || key === "__no_hints"));
+  return Object.fromEntries(Object.entries(answers).filter(([key]) => ["__previous_session", "__no_hints", "__focus"].includes(key)));
 }
 
 export function practiceSetId(questions: Pick<PracticeQuestion, "id">[]): string {
@@ -13,6 +13,6 @@ export function matchesPracticeSet(questions: Pick<PracticeQuestion, "id">[], su
 }
 
 export function isUsableScenario(question: PracticeQuestion): boolean {
-  return question.check_status === "passed" && question.type === "multiple_choice" &&
-    !!question.choices && Object.keys(question.choices).length >= 2 && !!question.choices[question.answer];
+  return question.check_status === "passed" && ["scenario", "short_answer"].includes(question.type) &&
+    !!question.prompt.trim() && !!question.answer.trim() && !question.choices;
 }
