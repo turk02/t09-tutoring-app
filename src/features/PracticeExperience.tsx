@@ -121,8 +121,8 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
     <input type="hidden" name="practice_hints" value={noHints ? "off" : "on"} />
     <Card>
       <h1 className="mb-3 font-display text-lg font-extrabold">{parentName ? `${parentName}, how` : "How"} would you like to practice?</h1>
-      <Button variant="quiet" disabled={busy} className="mb-3" onClick={() => { speech.stop(); setConfirmRestart(true); }}>Restart Practice</Button>
-      {confirmRestart && <div role="alert" className="mb-4 rounded-control border border-line p-3 text-sm">
+      {started && <Button variant="quiet" disabled={busy} className="mb-3" onClick={() => { speech.stop(); setConfirmRestart(true); }}>Restart Practice</Button>}
+      {started && confirmRestart && <div role="alert" className="mb-4 rounded-control border border-line p-3 text-sm">
         <p>Restart this round? Its responses will be cleared. Earlier completed rounds and reflections stay saved.</p>
         <div className="mt-3 flex flex-wrap gap-2"><Button disabled={busy} onClick={() => void restart()}>Restart This Round</Button><Button variant="quiet" onClick={() => setConfirmRestart(false)}>Keep Practicing</Button></div>
       </div>}

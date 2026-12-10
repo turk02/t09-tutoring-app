@@ -16,11 +16,10 @@ async function Material({ id }: { id: string }) {
   const session = await getSession(id);
   if (!session) notFound();
   const framework = await getLiveFramework();
-  return <PageShell title="Information"><div className="grid gap-5">
-    <FrameworkGuide framework={framework} />
-    <form action={startFrameworkPractice.bind(null, id)}><StrategyLearning strategies={framework.snapshot?.strategies ?? []} initialFocus={session.answers.__focus}>
+  return <PageShell title="Information"><form action={startFrameworkPractice.bind(null, id)} className="grid gap-5">
       {session.material.status !== "ready" ? <ReadingMaterial sessionId={id} status={session.material.status} error={session.material.error} /> :
         <Button size="lg" type="submit" data-step="start-practice" disabled={!framework.snapshot} className="w-full">{session.answers.__practice_started ? "Resume Practice →" : "Start Practice →"}</Button>}
-    </StrategyLearning></form>
-  </div></PageShell>;
+    <FrameworkGuide framework={framework} />
+    <StrategyLearning strategies={framework.snapshot?.strategies ?? []} initialFocus={session.answers.__focus} />
+  </form></PageShell>;
 }

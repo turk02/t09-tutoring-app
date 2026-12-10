@@ -8,7 +8,7 @@ export function openQuestion(q: PracticeQuestion): PracticeQuestion {
 }
 
 export const ownScenarioPrompts = [
-  "What is happening, and what would you say to your teen in this moment?",
+  "Picture the conversation picking up in the situation you described, with what matters to both of you at stake. For this role-play, your teen says, “Can I tell you how I see it?” What do you say?",
   "What matters here, including your teen’s needs, your needs, and any expectations or limits?",
   "What would you do or say next, now or when you return to this conversation?",
 ];
