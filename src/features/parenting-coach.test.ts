@@ -7,11 +7,13 @@ test("direct parenting coach uses the requested prompt and paired exchanges, not
   const originalFetch = global.fetch;
   const originalEnv = { ...process.env };
   try {
-    Object.assign(process.env, { REFLECTION_AI_PROVIDER: "groq", GROQ_API_KEY: "test-key" });
+    Object.assign(process.env, { REFLECTION_AI_PROVIDER: "groq", GROQ_API_KEY: "test-key", GROQ_MODEL: "openai/gpt-oss-20b", GROQ_PARENTING_MODEL: "openai/gpt-oss-120b" });
     const text = "Saying ‘I hear you’ gives your teen room to explain while keeping the curfew clear. You could talk tomorrow about a plan for texting.";
     global.fetch = async (url, init) => {
       assert.equal(url, "https://api.groq.com/openai/v1/chat/completions");
       const request = JSON.parse(String(init?.body));
+      assert.equal(request.model, "openai/gpt-oss-120b", "Coaching can use a larger model without changing framework next-step generation");
+      assert.equal(request.reasoning_effort, "low");
       assert.ok(request.messages[0].content.startsWith(parentingCoachPrompt));
       assert.equal(request.response_format, undefined, "Natural prose, not a forced rubric/schema");
       const input = JSON.parse(request.messages[1].content);
