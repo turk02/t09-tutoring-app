@@ -30,7 +30,8 @@ try {
   await page.goto(`${base}/onboard`, { waitUntil: "networkidle" });
   await pause(3500);
   await shot("step-1-get-to-know-me.png");
-  await page.getByLabel("Your name").fill("Demo Parent");
+  const nameField = page.getByLabel("Your name");
+  if (!(await nameField.inputValue()).trim()) await nameField.fill("Demo Parent");
   await page.locator('[data-step="save-profile"]').click();
   await page.waitForURL("**/sessions/new");
   await pause();
