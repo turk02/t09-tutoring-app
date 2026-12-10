@@ -108,7 +108,7 @@ over OpenAI when both keys exist. The default model is `openai/gpt-oss-20b` host
 by Groq (not OpenAI billing), using strict structured output and low reasoning
 effort. It was verified in the account's available-models API; Llama 3.3 is now
 enterprise-only and returns 404 for this free account. The model can be
-overridable through `GROQ_MODEL`. Optional `OPENAI_API_KEY` enables OpenAI when
+overridden through `GROQ_MODEL`. Optional `OPENAI_API_KEY` enables OpenAI when
 Groq is absent; `REFLECTION_AI_PROVIDER=openai` selects it explicitly. An explicitly
 selected Groq provider never silently falls through to a paid OpenAI key. OpenAI's
 Responses API uses `store: false` and supports `OPENAI_REFLECTION_MODEL`.
