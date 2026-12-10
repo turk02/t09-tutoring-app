@@ -5,13 +5,13 @@ import { Button } from "@/components/ui";
 import { generateRoundReflection } from "@/app/sessions/[id]/results/reflection-actions";
 import { reflectionMailto } from "./reflection-content";
 
-export function SavedRoundReflection({ sessionId, initialText, personalReflection, provider, stale, externalAI, initialConsent }: {
-  sessionId: string; initialText: string; personalReflection: string; provider: string; stale: boolean; externalAI: boolean; initialConsent: boolean;
+export function SavedRoundReflection({ sessionId, initialText, personalReflection, provider, stale, externalAI }: {
+  sessionId: string; initialText: string; personalReflection: string; provider: string; stale: boolean; externalAI: boolean;
 }) {
   const router = useRouter();
   const [text, setText] = useState(initialText);
   const [source, setSource] = useState(provider);
-  const [allowed, setAllowed] = useState(initialConsent);
+  const [allowed, setAllowed] = useState(false);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
   const [emailOpen, setEmailOpen] = useState(false);
@@ -37,7 +37,7 @@ export function SavedRoundReflection({ sessionId, initialText, personalReflectio
       <p className="whitespace-pre-wrap text-sm leading-relaxed" data-saved-reflection>{text}</p>
       <p className="text-xs text-ink-muted">{source === "framework" ? "Framework reflection · not AI-generated" : source === "groq" ? "AI-supported reflection · Groq" : "AI-supported reflection · OpenAI"}{stale ? " · last successfully retrieved framework version" : ""}</p>
     </> : <>
-      <p className="text-sm">Your completed conversation is saved. Prepare a short reflection grounded in your own words and the current framework.</p>
+      <p className="text-sm">Your conversation is saved. Get a parenting coach’s perspective on how your words might land, with gentle advice for next time.</p>
       {externalAI && <label className="flex items-start gap-2 text-xs leading-relaxed"><input type="checkbox" checked={allowed} onChange={e => setAllowed(e.target.checked)} className="mt-1" /><span>Allow the AI coach to use this round’s scenario and responses for this reflection. Leave out identifying details.</span></label>}
       <Button disabled={pending || (externalAI && !allowed)} onClick={generate}>{pending ? "Preparing Reflection…" : "Prepare My Reflection"}</Button>
     </>}

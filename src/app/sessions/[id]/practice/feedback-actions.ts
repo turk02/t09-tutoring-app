@@ -1,7 +1,6 @@
 "use server";
 import { getProfile, getSession, updateSession } from "@/lib/store";
-import { getLiveFramework } from "@/features/live-framework";
-import { evaluateParentResponse } from "@/features/framework-coach";
+import { parentingFeedback } from "@/features/parenting-coach";
 import { coachingProvider, usesExternalAI } from "@/features/coach-config";
 import { matchesPracticeSet } from "@/features/practice-validation";
 import { situationOnly } from "@/features/conversation-setup";
@@ -18,12 +17,10 @@ export async function reviewOpenResponse(sessionId: string, set: string, questio
   if (!usesExternalAI()) return { error: "AI evaluation is not configured. Your response is saved; this is not an AI evaluation. You can continue without feedback." };
   if (consent !== true || session.answers.__ai_consent !== "yes") return { error: "Your response is saved. Allow the AI coach above, then request feedback, or continue without it." };
   try {
-    const [{ snapshot, stale }, profile] = await Promise.all([getLiveFramework(), getProfile()]);
-    if (!snapshot) return { error: "Framework guidance is temporarily unavailable. Your response is saved; you can continue or retry later." };
-    const feedback: ResponseFeedback = { ...await evaluateParentResponse(snapshot, {
-      situation: session.answers.__custom_scenario ?? situationOnly(q.prompt), prompt: situationOnly(q.prompt),
-      name: profile?.learnerName ?? "", responses: [response], focus: session.answers.__focus,
-    }), stale };
+    const profile = await getProfile();
+    const feedback: ResponseFeedback = await parentingFeedback(profile?.learnerName ?? "", [{
+      situation: session.answers.__custom_scenario ?? situationOnly(q.prompt), prompt: situationOnly(q.prompt), response,
+    }]);
     await updateSession(sessionId, s => {
       if (s.status === "completed" || !matchesPracticeSet(s.practice.questions, set) || s.answers[questionId] !== response || s.answers[`__practiced_${questionId}`] !== "yes" || s.answers.__ai_consent !== "yes") throw new Error("The response or consent changed while reviewing.");
       return { ...s, answers: { ...s.answers, [`__feedback_${questionId}`]: JSON.stringify(feedback) } };

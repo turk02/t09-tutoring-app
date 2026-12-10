@@ -13,7 +13,7 @@ npm run dev
 ```
 Open the local development server at port 3000. The live framework requires an
 internet connection and access to the maintained Doc. No paid AI account is needed:
-without provider keys, clearly labeled framework-only reflections are generated locally.
+without provider keys, practice remains available but AI feedback/reflections report unavailable.
 
 ## Persistent Vercel hosting
 
@@ -59,16 +59,16 @@ results, and page bytes in a random namespace, then deletes only that test data.
 
 ## Try it
 1. Optionally enter your name and goals; save and continue. New-user fields are blank.
-2. Explore the communication framework in **Information**, then choose a strategy in
-   **A Little Learning Before Practice** directly below it. Both group the live strategies
-   under clickable domains. **Start Practice** goes directly to practice, without a duplicate screen.
+2. Explore the communication framework in **Knowledge**, with collapsed strategies grouped
+   by domain in **A Little Learning Before Practice**. The top and bottom **Start Practice**
+   buttons open the same setup, without a duplicate screen.
 3. Choose **Listen and Speak**, **Work Through My Scenario**, or **Read and Type**.
-   The middle card lets you type or dictate an editable situation and rehearse three conversational steps.
+   The middle card lets you type or dictate an editable situation. Choose 1–5 conversations (default 3).
 4. Respond in your own words. Review each response, revise if you want, then continue.
    Switching between voice and text preserves the situation, current prompt, and draft.
 5. Request **Suggest Next Step** without advancing. **Restart Practice** resets only
    the unfinished round; previous completed rounds/reflections stay saved.
-6. Results shows recent completed rounds newest first, without grades. Each saved
+6. Results shows only the selected completed round, without a history feed or grades. Its saved
    reflection has an editable **Email Reflection to Myself** draft: its body contains
    only that selected reflection, never the full transcript. You choose the recipient
    and explicitly send from your email app. Practice Again preserves earlier rounds.
@@ -86,8 +86,9 @@ This is a shared, no-account workspace: visitors can see the same saved profile 
 practice data. Use sample details, not private family information.
 
 ## Maintained framework and server-side coaching
-The Google Doc is the only maintained teaching source. Every opening of Information
-and every guidance/reflection request refreshes it with `cache: no-store`. It must
+The Google Doc is the maintained source for Knowledge, practice scenarios and suggested
+next steps, not for AI response feedback or Results reflections. Every opening of Knowledge
+and every next-step request refreshes it with `cache: no-store`. It must
 parse into fifteen strategies across all six domains before being accepted. The
 verified snapshot (including the complete introduction and revision hash) is persisted
 in private Blob under `framework-cache/`, or `DATA_DIR/framework-cache/` locally.
@@ -105,24 +106,27 @@ If the Doc is made private without credentials, only a previously verified cache
 
 Set server-only `GROQ_API_KEY` for Groq's OpenAI-compatible API. Groq is preferred
 over OpenAI when both keys exist. The default model is `openai/gpt-oss-20b` hosted
-by Groq (not OpenAI billing), using strict structured output and low reasoning
-effort. It was verified in the account's available-models API; Llama 3.3 is now
+by Groq (not OpenAI billing). Feedback/reflections use natural prose; framework next-step
+guidance uses structured output. It was verified in the account's available-models API; Llama 3.3 is now
 enterprise-only and returns 404 for this free account. The model can be
 overridden through `GROQ_MODEL`. Optional `OPENAI_API_KEY` enables OpenAI when
 Groq is absent; `REFLECTION_AI_PROVIDER=openai` selects it explicitly. An explicitly
 selected Groq provider never silently falls through to a paid OpenAI key. OpenAI's
 Responses API uses `store: false` and supports `OPENAI_REFLECTION_MODEL`.
 No keys, or `REFLECTION_AI_PROVIDER=framework`, uses a deterministic, clearly labeled
-source-based reflection/next step, not a pretend AI answer. Provider errors preserve
+source-based next step; AI feedback/reflections report unavailable, not a pretend AI answer. Provider errors preserve
 the round and offer retry; they do not fabricate a framework response.
 
-External coaching requires per-round consent. It receives the current framework
-and relevant actual scenario/responses/draft, without a separate name field; the
-entered name is redacted from conversation text and added locally to the reflection.
-Generated reflections must quote the parent's actual words and contain the required
-supportive three sentences, not scores or verdicts. The first saved generated reflection
-is immutable. Personal reflection notes remain separately editable. Legacy completed
-rounds also display without grades; old unfinished choice questions become open prompts.
+External coaching requires per-round consent. Feedback and Results reflections use Anthony's
+direct parenting-coach prompt in `src/features/parenting-coach.ts`, with only paired scenarios,
+teen openers and actual parent responses. They use the model's general knowledge directly:
+no framework, strategy rubric, retrieved expert summaries, fixed reflection template or forced
+JSON shape. The entered name is redacted before sending. Feedback discusses how the words
+might land and offers gentle practical advice in natural prose. The model is the existing
+Groq-hosted LLM, not Devin's internal model or a browser-native model. Suggested next steps
+continue using framework context. The first saved generated reflection remains immutable;
+older rounds are retained in storage but not listed on Results. Personal notes and
+selected-reflection email drafts remain available for the displayed round.
 
 Keep `AI_PROVIDER=mock`: the locked kit grading endpoints are separate from the new
 coaching path and still have inherited authorization/consent limitations. Normal

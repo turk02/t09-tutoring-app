@@ -195,6 +195,10 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
         {checked[q.id] && <section className="rounded-card border border-accent bg-accent-soft p-4 text-sm" aria-live="polite">
           <h2 className="font-bold">A Moment to Notice</h2>
           {feedback ? <div data-feedback-provider={feedback.provider} className="mt-3 grid gap-3">
+            {"text" in feedback ? <>
+              <p className="whitespace-pre-wrap leading-relaxed">{feedback.text}</p>
+              <p className="text-xs text-ink-muted">AI parenting coach · {feedback.provider === "groq" ? "Groq" : "OpenAI"}</p>
+            </> : <>
             <p className="text-xs font-semibold">Focus area: {feedback.focus}</p>
             {feedback.evidence && <p>Your words: “{feedback.evidence}”</p>}
             <div><h3 className="font-bold">What might your teen need, and did your response address it?</h3><p className="mt-1">{feedback.need}</p></div>
@@ -202,7 +206,8 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
             {feedback.revision ? <div><h3 className="font-bold">One optional revision</h3><p className="mt-1">“{feedback.revision}”</p><p className="mt-1">{feedback.why}</p></div> : <p>You can continue with this response—no rewrite needed.</p>}
             <p className="text-xs text-ink-muted">AI feedback ({feedback.provider === "groq" ? "Groq" : "OpenAI"}), not a score or a prediction of your teen’s reaction.{feedback.stale ? " Using the last verified framework; refresh was unavailable." : ""}</p>
             <details className="text-xs"><summary className="cursor-pointer font-semibold">Guidance sources</summary><ul className="mt-2 grid gap-2"><li><a href={FRAMEWORK_URL} target="_blank" rel="noreferrer" className="underline">Developmental Communication Framework</a></li><li><a href={feedback.source.url} target="_blank" rel="noreferrer" className="underline">{feedback.source.title}</a></li></ul></details>
-          </div> : <><p className="mt-2">Your response is saved. AI feedback and its focus area are unavailable until a review succeeds; you can still continue.</p><Button className="mt-3" variant="secondary" disabled={busy} onClick={() => void checkResponse()}>{busy ? "Reviewing…" : "Request AI feedback"}</Button></>}
+            </>}
+          </div> : <><p className="mt-2">Your response is saved. You can request feedback or continue without it.</p><Button className="mt-3" variant="secondary" disabled={busy} onClick={() => void checkResponse()}>{busy ? "Reviewing…" : "Request AI feedback"}</Button></>}
           <div className="mt-4 grid gap-2">
             <Button disabled={busy} variant="secondary" onClick={() => { setChecked(current => ({ ...current, [q.id]: false })); }}>Revise my response</Button>
             {index < questions.length - 1 && <Button disabled={busy} onClick={() => go(index + 1)}>Next conversation →</Button>}

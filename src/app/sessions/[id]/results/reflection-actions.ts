@@ -2,17 +2,17 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { getProfile, getSession, updateSession } from "@/lib/store";
-import { getLiveFramework } from "@/features/live-framework";
-import { reflectOnRound } from "@/features/framework-coach";
+import { parentingFeedback } from "@/features/parenting-coach";
+import { conversationPrompt } from "@/features/open-practice";
+import { situationOnly } from "@/features/conversation-setup";
 import { usesExternalAI } from "@/features/coach-config";
 
 export async function generateRoundReflection(sessionId: string, consent = false): Promise<{ text?: string; provider?: string; error?: string }> {
   const session = await getSession(sessionId);
   if (!session || session.status !== "completed") return { error: "Complete this round before requesting a reflection." };
   if (session.answers.__ai_reflection) return { text: session.answers.__ai_reflection, provider: session.answers.__reflection_provider };
-  if (usesExternalAI() && session.answers.__ai_consent !== "yes" && consent !== true) return { error: "Allow the AI coach to use this round's responses before requesting a reflection." };
-  const { snapshot, stale } = await getLiveFramework();
-  if (!snapshot) return { error: "Framework guidance is temporarily unavailable. Your completed round is saved." };
+  if (usesExternalAI() && consent !== true) return { error: "Allow the AI coach to use this round's responses before requesting a reflection." };
+  if (!usesExternalAI()) return { error: "AI coaching is not configured. Your completed round is saved." };
   const job = randomUUID();
   const now = Date.now();
   try {
@@ -23,13 +23,19 @@ export async function generateRoundReflection(sessionId: string, consent = false
     });
     if (claimed.answers.__ai_reflection) return { text: claimed.answers.__ai_reflection, provider: claimed.answers.__reflection_provider };
     const profile = await getProfile();
-    const reflection = await reflectOnRound(snapshot, { name: profile?.learnerName ?? "", situation: session.answers.__custom_scenario ?? session.practice.questions.map(q => q.prompt).join("\n"),
-      prompt: "Reflect on the completed conversation practice", responses: session.practice.questions.map(q => session.answers[q.id]).filter(Boolean) });
-    const saved = await updateSession(sessionId, s => s.answers.__reflection_job !== job || s.answers.__ai_reflection ? s : ({ ...s,
-      answers: { ...s.answers, __ai_reflection: reflection.text, __reflection_provider: reflection.provider, __reflection_strategy: reflection.strategy, __reflection_framework_revision: snapshot.revision,
-        __reflection_framework_stale: stale ? "yes" : "no", __reflection_job: "", __reflection_error: "" },
+    const reflection = await parentingFeedback(profile?.learnerName ?? "", [...session.practice.questions].sort((a, b) => a.position - b.position).map(q => ({
+      situation: session.answers.__custom_scenario ?? situationOnly(q.prompt),
+      prompt: session.answers.__custom_scenario ? conversationPrompt(q, true) : situationOnly(q.prompt),
+      response: q.choices?.[session.answers[q.id]] ?? session.answers[q.id] ?? "",
+    })));
+    const saved = await updateSession(sessionId, s => {
+      if (s.answers.__reflection_job !== job || s.answers.__ai_reflection) return s;
+      if (s.answers.__ai_consent !== "yes") throw new Error("Consent changed while preparing feedback.");
+      return { ...s,
+      answers: { ...s.answers, __ai_reflection: reflection.text, __reflection_provider: reflection.provider, __reflection_style: reflection.version,
+        __reflection_framework_stale: "no", __reflection_job: "", __reflection_error: "" },
       results: { ...s.results, summary: reflection.text },
-    }));
+    }; });
     revalidatePath(`/sessions/${sessionId}/results`);
     return { text: saved.answers.__ai_reflection, provider: saved.answers.__reflection_provider };
   } catch {
