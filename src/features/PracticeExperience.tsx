@@ -67,7 +67,7 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
       setChecked(Object.fromEntries(saved.questions.map(q => [q.id, saved.answers[`__practiced_${q.id}`] === "yes"])));
       setIndex(0); setStarted(true);
       if (mode === "voice") speech.speak(custom ? scenario : saved.questions[0].prompt, conversationPrompt(saved.questions[0], custom));
-    } catch { setError("The practice couldn’t start. Describe your situation or try again."); }
+    } catch { setError("The practice couldn’t start. Reload to resume saved work, or try again."); }
     finally { setBusy(false); }
   }
   async function checkResponse() {

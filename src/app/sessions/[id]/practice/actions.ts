@@ -3,10 +3,10 @@ import { randomUUID, randomInt } from "node:crypto";
 import { redirect } from "next/navigation";
 import { getSession, isUuid, updateSession, type PracticeQuestion } from "@/lib/store";
 import { frameworkQuestion, strategies } from "@/features/framework";
-import { carryAttemptMetadata, matchesPracticeSet } from "@/features/practice-validation";
+import { carryAttemptMetadata, isUsableScenario, matchesPracticeSet } from "@/features/practice-validation";
 import { completeOpenPractice, customQuestions, openQuestion, ownScenarioPrompts } from "@/features/open-practice";
 
-export async function chooseFrameworkPractice(sessionId: string, focus: string): Promise<PracticeQuestion[]> {
+export async function chooseFrameworkPractice(sessionId: string, focus: string, setupOnly = false): Promise<PracticeQuestion[]> {
   if (!isUuid(sessionId)) throw new Error("Please start a session first.");
   const session = await getSession(sessionId);
   if (!session || session.material.status !== "ready") throw new Error("Your material is not ready.");
@@ -23,10 +23,13 @@ export async function chooseFrameworkPractice(sessionId: string, focus: string):
     ...frameworkQuestion(s, i), id: randomUUID(), check_status: "passed", check_notes: null,
     key_idea_id: session.material.key_ideas.find(k => k.title === s.domain)?.id ?? null,
   }));
-  await updateSession(sessionId, s => ({
-    ...s, status: "in_progress", practice: { status: "ready", started_at: null, error: null, questions },
-    answers: { ...carryAttemptMetadata(s.answers), __focus: selected?.id ?? s.answers.__focus ?? "validate", __open_practice: "yes" }, results: { status: "none", started_at: null, error: null, items: [], summary: null, next_steps: [] },
-  }));
+  await updateSession(sessionId, s => {
+    if (s.status === "completed" || (setupOnly && s.answers.__practice_started === "yes")) throw new Error("This practice has started. Reload to resume your saved work.");
+    return {
+      ...s, status: "in_progress", practice: { status: "ready", started_at: null, error: null, questions },
+      answers: { ...carryAttemptMetadata(s.answers), __focus: selected?.id ?? s.answers.__focus ?? "validate", __open_practice: "yes" }, results: { status: "none", started_at: null, error: null, items: [], summary: null, next_steps: [] },
+    };
+  });
   return questions;
 }
 
@@ -45,7 +48,7 @@ export async function startFrameworkPractice(sessionId: string, form: FormData):
 export async function beginOpenPractice(sessionId: string, choice?: string) {
   const session = await getSession(sessionId);
   if (choice === "random" || session?.answers.__custom_scenario) {
-    await chooseFrameworkPractice(sessionId, choice === "random" ? "random" : session?.answers.__focus ?? "validate");
+    await chooseFrameworkPractice(sessionId, choice === "random" ? "random" : session?.answers.__focus ?? "validate", session?.practice.questions.every(isUsableScenario) ?? true);
   }
   const saved = await updateSession(sessionId, s => {
     if (s.status === "completed" || s.practice.status !== "ready") throw new Error("Start a new practice first.");
@@ -57,7 +60,7 @@ export async function beginOpenPractice(sessionId: string, choice?: string) {
 export async function chooseOwnScenario(sessionId: string, text: string) {
   const questions = customQuestions(String(text), ownScenarioPrompts.map(() => randomUUID()));
   const saved = await updateSession(sessionId, s => {
-    if (s.status === "completed" || s.material.status !== "ready") throw new Error("Start a new practice first.");
+    if (s.status === "completed" || s.material.status !== "ready" || s.answers.__practice_started === "yes") throw new Error("Start a new practice first.");
     return { ...s, practice: { status: "ready", started_at: null, error: null, questions },
       answers: { ...carryAttemptMetadata(s.answers), __custom_scenario: String(text).trim().slice(0, 2000), __open_practice: "yes", __practice_started: "yes" },
       results: { status: "none", started_at: null, error: null, items: [], summary: null, next_steps: [] } };
