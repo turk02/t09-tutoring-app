@@ -16,8 +16,12 @@ async function askOpenAI(framework: FrameworkSnapshot, context: Context, purpose
   const provider = coachingProvider();
   const key = provider === "groq" ? process.env.GROQ_API_KEY : process.env.OPENAI_API_KEY;
   if (!key) throw new Error("AI coaching is temporarily unavailable.");
+  const latest = contextWithoutName(context).responses.at(-1) ?? "";
+  // Constrain quotation choices to actual short excerpts. Groq currently
+  // validates maxLength after generation rather than constraining decoding.
+  const excerpts = [...new Set((latest.match(/[^.!?;,\n]{1,150}[.!?;,]?/g) ?? [latest]).map(s => s.trim()).filter(Boolean))].slice(0, 40);
   const properties = purpose === "evaluation"
-    ? { strategyId: { type: "string", enum: framework.strategies.map(s => s.id) }, evidence: { type: "string", minLength: 2, maxLength: 160, description: "A SHORT exact substring of the latest response. Copy this same substring verbatim inside need or progress." }, need: { type: "string", minLength: 1, maxLength: 500 }, progress: { type: "string", minLength: 1, maxLength: 500 }, revision: { type: "string", maxLength: 300, description: "Empty string when the response already works." }, why: { type: "string", maxLength: 250, description: "Explain ONLY the optional revision. MUST be empty string when revision is empty." }, sourceId: { type: "string", enum: expertGuidance.map(s => s.id) } }
+    ? { strategyId: { type: "string", enum: framework.strategies.map(s => s.id) }, evidence: { type: "string", enum: excerpts.length ? excerpts : [latest], description: "Choose the exact excerpt most relevant to your explanation." }, need: { type: "string" }, progress: { type: "string" }, revision: { type: "string", description: "Empty string when the response already works." }, why: { type: "string", description: "Explain ONLY the optional revision. Empty string when revision is empty." }, sourceId: { type: "string", enum: expertGuidance.map(s => s.id) } }
     : purpose === "guidance"
     ? { strategyId: { type: "string", enum: framework.strategies.map(s => s.id) }, step: { type: "string" }, why: { type: "string" } }
     : { strategyId: { type: "string", enum: framework.strategies.map(s => s.id) }, excerpt: { type: "string" }, observation: { type: "string" }, question: { type: "string", enum: [...reflectionQuestions] } };
@@ -83,6 +87,10 @@ export async function evaluateParentResponse(framework: FrameworkSnapshot, conte
   for (let attempt = 0; attempt < 2; attempt++) {
   const result = await askOpenAI(framework, context, "evaluation");
   const response = contextWithoutName(context).responses.at(-1) ?? "";
+  // Display the model-selected verified quotation even if its explanation
+  // paraphrases it. A stray explanation is not an optional rewrite.
+  if (typeof result.need === "string" && typeof result.evidence === "string" && !`${result.need} ${result.progress}`.includes(result.evidence)) result.need = `“${result.evidence}” — ${result.need}`;
+  if (result.revision === "") result.why = "";
   const source = expertGuidance.find(s => s.id === result.sourceId);
   const strategy = framework.strategies.find(s => s.id === result.strategyId);
   if (!source || !strategy || !result.evidence?.trim() || result.evidence.length > 180 || !response.includes(result.evidence) ||
