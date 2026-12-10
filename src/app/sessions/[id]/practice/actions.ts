@@ -31,7 +31,8 @@ export async function chooseFrameworkPractice(sessionId: string, focus: string, 
     key_idea_id: session.material.key_ideas.find(k => k.title === s.domain)?.id ?? null,
   }));
   await updateSession(sessionId, s => {
-    if (s.status === "completed" || (setupOnly && s.answers.__practice_started === "yes")) throw new Error("This practice has started. Reload to resume your saved work.");
+    const hasResponses = s.practice.questions.some(q => !!s.answers[q.id]?.trim());
+    if (s.status === "completed" || (setupOnly && (s.answers.__practice_started === "yes" || hasResponses))) throw new Error("This practice has started. Reload to resume your saved work.");
     return {
       ...s, status: "in_progress", practice: { status: "ready", started_at: null, error: null, questions },
       answers: { ...carryAttemptMetadata(s.answers), __focus: selected?.id ?? strategies[0].id, __framework_revision: snapshot.revision, __open_practice: "yes" }, results: { status: "none", started_at: null, error: null, items: [], summary: null, next_steps: [] },
@@ -48,7 +49,7 @@ export async function startFrameworkPractice(sessionId: string, form: FormData):
   const changingFocus = focus !== (session.answers.__focus ?? "validate");
   const hasSavedResponses = !!session.answers.__custom_scenario || session.practice.questions.some(q => !!session.answers[q.id]?.trim());
   if (session.answers.__practice_started === "yes" || hasSavedResponses) redirect(`/sessions/${sessionId}/practice`);
-  if (session.practice.status !== "ready" || changingFocus) await chooseFrameworkPractice(sessionId, focus);
+  if (session.practice.status !== "ready" || changingFocus) await chooseFrameworkPractice(sessionId, focus, true);
   redirect(`/sessions/${sessionId}/practice`);
 }
 
