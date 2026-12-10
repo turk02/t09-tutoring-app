@@ -8,7 +8,7 @@ import { situationOnly } from "@/features/conversation-setup";
 import type { ResponseFeedback } from "@/features/response-feedback";
 import { saveOpenResponse } from "./actions";
 
-export async function reviewOpenResponse(sessionId: string, set: string, questionId: string, text: string, mode: "voice" | "text"): Promise<{ feedback?: ResponseFeedback; error?: string }> {
+export async function reviewOpenResponse(sessionId: string, set: string, questionId: string, text: string, mode: "voice" | "text", consent = false): Promise<{ feedback?: ResponseFeedback; error?: string }> {
   const response = String(text).trim().slice(0, 4000);
   if (!response) throw new Error("Respond in your own words first.");
   await saveOpenResponse(sessionId, set, questionId, response, true, mode);
@@ -16,7 +16,7 @@ export async function reviewOpenResponse(sessionId: string, set: string, questio
   const q = session?.practice.questions.find(q => q.id === questionId);
   if (!session || !q || session.status === "completed" || !matchesPracticeSet(session.practice.questions, set) || session.answers[questionId] !== response) throw new Error("This round changed. Reload to continue.");
   if (!usesExternalAI()) return { error: "AI evaluation is not configured. Your response is saved; this is not an AI evaluation. You can continue without feedback." };
-  if (session.answers.__ai_consent !== "yes") return { error: "Your response is saved. Allow the AI coach above, then request feedback, or continue without it." };
+  if (consent !== true || session.answers.__ai_consent !== "yes") return { error: "Your response is saved. Allow the AI coach above, then request feedback, or continue without it." };
   try {
     const [{ snapshot, stale }, profile] = await Promise.all([getLiveFramework(), getProfile()]);
     if (!snapshot) return { error: "Framework guidance is temporarily unavailable. Your response is saved; you can continue or retry later." };

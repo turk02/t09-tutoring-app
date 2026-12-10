@@ -39,7 +39,8 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
   const [scenario, setScenario] = useState(initialAnswers.__custom_scenario ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [consent, setConsent] = useState(initialAnswers.__ai_consent === "yes");
+  // Feedback is a new processing purpose: saved legacy consent is not a fresh opt-in.
+  const [consent, setConsent] = useState(false);
   const [confirmRestart, setConfirmRestart] = useState(false);
   const [count, setCount] = useState(Number(initialAnswers.__conversation_count) || 3);
   const [suggestion, setSuggestion] = useState<{ step: string; why: string; strategy: string; provider: string; stale?: boolean } | null>(null);
@@ -83,7 +84,7 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
     if (!answer.trim() || !mode) return;
     speech.stop(); setBusy(true); setError("");
     try {
-      const result = await reviewOpenResponse(sessionId, practiceSetId(questions), q.id, answer, mode);
+      const result = await reviewOpenResponse(sessionId, practiceSetId(questions), q.id, answer, mode, consent);
       setAnswers(current => { const next = { ...current }; delete next[`__feedback_${q.id}`]; if (result.feedback) next[`__feedback_${q.id}`] = JSON.stringify(result.feedback); return next; });
       setChecked(current => ({ ...current, [q.id]: true }));
       if (result.error) setError(result.error);
