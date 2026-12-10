@@ -24,13 +24,18 @@ async function askOpenAI(framework: FrameworkSnapshot, context: Context, purpose
     : "Supply the two variable parts of a three-sentence supportive reflection. excerpt: a contiguous, exact quote from a parent's RESPONSE, not the scenario or prompt, max 120 characters, with no sentence-ending punctuation. observation: a gentle, specific, non-evaluative observation about that quote, grounded in the cited strategy, max 200 characters, a clause without sentence-ending punctuation; no praise/criticism or generic advice. question: one gentle question, max 260 characters, about how the parent might adapt as BOTH their teen's needs and their own needs evolve/change, ending in ?. The app adds an affirmation that the parent invested in the relationship, acknowledges difficulty, and states there is no single right response. Do not duplicate those lines.";
   const input = JSON.stringify({ framework: { revision: framework.revision, text: framework.text, strategies: framework.strategies.map(s => ({ id: s.id, title: s.title, domain: s.domain })) }, conversation: contextWithoutName(context) });
   if (provider === "groq") {
-    // Llama's JSON-object mode is supported on the free tier; validate every field below.
+    const model = process.env.GROQ_MODEL ?? "openai/gpt-oss-20b";
+    const strict = ["openai/gpt-oss-20b", "openai/gpt-oss-120b"].includes(model);
+    const schema = { type: "object", properties, required: Object.keys(properties), additionalProperties: false };
+    // Groq's free account exposes GPT-OSS; Llama 3.3 now requires enterprise access.
+    // Constrained output avoids JSON-mode generation errors on reasoning models.
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, cache: "no-store", signal: AbortSignal.timeout(30000),
-      body: JSON.stringify({ model: process.env.GROQ_MODEL ?? "llama-3.3-70b-versatile", messages: [
+      body: JSON.stringify({ model, messages: [
         { role: "system", content: `${common}\n${task}\nReturn only a JSON object matching this schema: ${JSON.stringify({ type: "object", properties, required: Object.keys(properties), additionalProperties: false })}` },
         { role: "user", content: input },
-      ], response_format: { type: "json_object" }, max_completion_tokens: 1000 }),
+      ], response_format: strict ? { type: "json_schema", json_schema: { name: purpose, strict: true, schema } } : { type: "json_object" },
+        ...(strict ? { reasoning_effort: "low" } : {}), max_completion_tokens: 2400 }),
     });
     if (!response.ok) {
       // Never log the credential, request body, provider body or conversation.

@@ -104,7 +104,10 @@ user OAuth credentials are supported as well as service accounts. Secrets remain
 If the Doc is made private without credentials, only a previously verified cache can be used.
 
 Set server-only `GROQ_API_KEY` for Groq's OpenAI-compatible API. Groq is preferred
-over OpenAI when both keys exist. The default model is `llama-3.3-70b-versatile`,
+over OpenAI when both keys exist. The default model is `openai/gpt-oss-20b` hosted
+by Groq (not OpenAI billing), using strict structured output and low reasoning
+effort. It was verified in the account's available-models API; Llama 3.3 is now
+enterprise-only and returns 404 for this free account. The model can be
 overridable through `GROQ_MODEL`. Optional `OPENAI_API_KEY` enables OpenAI when
 Groq is absent; `REFLECTION_AI_PROVIDER=openai` selects it explicitly. An explicitly
 selected Groq provider never silently falls through to a paid OpenAI key. OpenAI's

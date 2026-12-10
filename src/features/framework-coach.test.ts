@@ -28,7 +28,10 @@ test("Groq and OpenAI stay server-side, redact names, validate real response quo
       calls++;
       assert.equal(url, "https://api.groq.com/openai/v1/chat/completions");
       const request = JSON.parse(String(init?.body));
-      assert.equal(request.response_format.type, "json_object");
+      assert.equal(request.model, "openai/gpt-oss-20b", "Use a model available to the verified free account, not enterprise-only Llama");
+      assert.equal(request.response_format.type, "json_schema");
+      assert.equal(request.response_format.json_schema.strict, true);
+      assert.equal(request.reasoning_effort, "low");
       assert.ok(!request.messages[1].content.includes("Sample Parent"));
       assert.ok(request.messages[1].content.includes(framework.revision));
       return Response.json({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify({ strategyId: framework.strategies[0].id, step: "Try one concrete test step.", why: "The current test source supports it." }) } }] });
