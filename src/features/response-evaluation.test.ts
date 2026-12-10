@@ -30,8 +30,8 @@ test("evaluation includes vetted grounding, exact response evidence and no names
     Object.assign(process.env, { REFLECTION_AI_PROVIDER: "groq", GROQ_API_KEY: "fictional-unit-key" });
     global.fetch = async (_url, options) => {
       const body = JSON.parse(String(options!.body));
-      assert.ok(body.response_format.json_schema.schema.properties.evidence.enum.every((quote: string) => response.includes(quote) && quote.length <= 160));
       const input = JSON.parse(body.messages[1].content);
+      assert.equal(body.response_format.json_schema.schema.properties.evidence.type, "string");
       assert.equal(input.expertGuidance.length, 3);
       assert.equal(input.framework.revision, framework.revision);
       assert.equal(input.selectedPracticeFocus.id, framework.strategies[0].id);
@@ -43,6 +43,15 @@ test("evaluation includes vetted grounding, exact response evidence and no names
     assert.equal(feedback.provider, "groq");
     assert.equal(feedback.revision, "");
     assert.match(feedback.source.url, /^https:\/\/www.cdc.gov/);
+    const originalNeed = result.need;
+    result.evidence = "?"; result.need = "Your teen may need clarification."; result.why = "A stray explanation without a revision.";
+    const brief = await evaluateParentResponse(framework, { ...context, responses: ["?"] });
+    assert.match(brief.need, /\?/);
+    assert.equal(brief.why, "");
+    result.evidence = response.repeat(5);
+    const long = await evaluateParentResponse(framework, { ...context, responses: [result.evidence] });
+    assert.ok(long.need.length < 600);
+    result.need = originalNeed; result.why = "";
     result.evidence = "invented quote";
     await assert.rejects(evaluateParentResponse(framework, context));
     result.evidence = "I hear you"; result.sourceId = "invented-study";

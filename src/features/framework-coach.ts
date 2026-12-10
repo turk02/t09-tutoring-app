@@ -16,12 +16,8 @@ async function askOpenAI(framework: FrameworkSnapshot, context: Context, purpose
   const provider = coachingProvider();
   const key = provider === "groq" ? process.env.GROQ_API_KEY : process.env.OPENAI_API_KEY;
   if (!key) throw new Error("AI coaching is temporarily unavailable.");
-  const latest = contextWithoutName(context).responses.at(-1) ?? "";
-  // Constrain quotation choices to actual short excerpts. Groq currently
-  // validates maxLength after generation rather than constraining decoding.
-  const excerpts = [...new Set((latest.match(/[^.!?;,\n]{1,150}[.!?;,]?/g) ?? [latest]).map(s => s.trim()).filter(Boolean))].slice(0, 40);
   const properties = purpose === "evaluation"
-    ? { strategyId: { type: "string", enum: framework.strategies.map(s => s.id) }, evidence: { type: "string", enum: excerpts.length ? excerpts : [latest], description: "Choose the exact excerpt most relevant to your explanation." }, need: { type: "string" }, progress: { type: "string" }, revision: { type: "string", description: "Empty string when the response already works." }, why: { type: "string", description: "Explain ONLY the optional revision. Empty string when revision is empty." }, sourceId: { type: "string", enum: expertGuidance.map(s => s.id) } }
+    ? { strategyId: { type: "string", enum: framework.strategies.map(s => s.id) }, evidence: { type: "string", description: "A short exact quote copied from the latest parent response." }, need: { type: "string" }, progress: { type: "string" }, revision: { type: "string", description: "Empty string when the response already works." }, why: { type: "string", description: "Explain ONLY the optional revision. Empty string when revision is empty." }, sourceId: { type: "string", enum: expertGuidance.map(s => s.id) } }
     : purpose === "guidance"
     ? { strategyId: { type: "string", enum: framework.strategies.map(s => s.id) }, step: { type: "string" }, why: { type: "string" } }
     : { strategyId: { type: "string", enum: framework.strategies.map(s => s.id) }, excerpt: { type: "string" }, observation: { type: "string" }, question: { type: "string", enum: [...reflectionQuestions] } };
@@ -85,24 +81,27 @@ export async function evaluateParentResponse(framework: FrameworkSnapshot, conte
   // One bounded regeneration handles a provider's well-formed but ungrounded
   // first answer. Never relax evidence/source validation or invent a fallback.
   for (let attempt = 0; attempt < 2; attempt++) {
-  const result = await askOpenAI(framework, context, "evaluation");
-  const response = contextWithoutName(context).responses.at(-1) ?? "";
-  // Display the model-selected verified quotation even if its explanation
-  // paraphrases it. A stray explanation is not an optional rewrite.
-  if (typeof result.need === "string" && typeof result.evidence === "string" && !`${result.need} ${result.progress}`.includes(result.evidence)) result.need = `“${result.evidence}” — ${result.need}`;
-  if (result.revision === "") result.why = "";
-  const source = expertGuidance.find(s => s.id === result.sourceId);
-  const strategy = framework.strategies.find(s => s.id === result.strategyId);
-  if (!source || !strategy || !result.evidence?.trim() || result.evidence.length > 180 || !response.includes(result.evidence) ||
-    !`${result.need} ${result.progress}`.includes(result.evidence) ||
-    ["need", "progress"].some(k => typeof result[k] !== "string" || !result[k].trim() || result[k].length > 600) ||
-    typeof result.revision !== "string" || typeof result.why !== "string" || result.revision.length > 350 || result.why.length > 300 ||
-    Boolean(result.revision.trim()) !== Boolean(result.why.trim())) {
+    const result = await askOpenAI(framework, context, "evaluation");
+    const response = contextWithoutName(context).responses.at(-1) ?? "";
+    // Shorten only an already verified exact quotation; never repair an invented
+    // quote. Keep the displayed excerpt concise at a word boundary.
+    if (typeof result.evidence === "string" && response.includes(result.evidence) && result.evidence.length > 160) result.evidence = result.evidence.slice(0, 160).replace(/\s+\S*$/, "").trim();
+    // Display the model-selected verified quotation even if its explanation
+    // paraphrases it. A stray explanation is not an optional rewrite.
+    if (typeof result.need === "string" && result.need.trim() && typeof result.evidence === "string" && !`${result.need} ${result.progress}`.includes(result.evidence)) result.need = `“${result.evidence}” — ${result.need}`;
+    if (result.revision === "") result.why = "";
+    const source = expertGuidance.find(s => s.id === result.sourceId);
+    const strategy = framework.strategies.find(s => s.id === result.strategyId);
+    if (!source || !strategy || !result.evidence?.trim() || result.evidence.length > 180 || !response.includes(result.evidence) ||
+      !`${result.need} ${result.progress}`.includes(result.evidence) ||
+      ["need", "progress"].some(k => typeof result[k] !== "string" || !result[k].trim() || result[k].length > 600) ||
+      typeof result.revision !== "string" || typeof result.why !== "string" || result.revision.length > 350 || result.why.length > 300 ||
+      Boolean(result.revision.trim()) !== Boolean(result.why.trim())) {
       if (attempt === 0) continue;
       throw new Error("A grounded evaluation is temporarily unavailable.");
     }
-  return { focus: `${strategy.domain}: ${strategy.title}`, need: result.need, progress: result.progress,
-    revision: result.revision, why: result.why, source: { title: source.title, url: source.url }, provider, frameworkRevision: framework.revision };
+    return { focus: `${strategy.domain}: ${strategy.title}`, need: result.need, progress: result.progress,
+      revision: result.revision, why: result.why, source: { title: source.title, url: source.url }, provider, frameworkRevision: framework.revision };
   }
   throw new Error("A grounded evaluation is temporarily unavailable.");
 }
