@@ -46,7 +46,7 @@ try {
   await page.locator('[data-question-type]').waitFor();
   const count = await page.locator('input[name^="q_"]').count();
   for (let i = 0; i < count; i++) {
-    await page.getByText(`Conversation ${i + 1} of ${count}`, { exact: true }).waitFor();
+    await page.getByText(`${i + 1} of ${count}`, { exact: true }).waitFor();
     await page.getByLabel("Your response").fill("I hear that this matters to you. Tell me more about how you see it, and let’s find a next step together.");
     await page.getByRole("button", { name: "Submit Response →", exact: true }).click();
     await page.getByText("A Moment to Notice", { exact: true }).waitFor();
