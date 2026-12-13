@@ -7,21 +7,19 @@ import { FrameworkGuide } from "@/features/FrameworkGuide";
 import { StrategyLearning } from "@/features/StrategyLearning";
 import { useSample } from "./actions";
 import { getLiveFramework } from "@/features/live-framework";
+import { KnowledgeIntro } from "@/features/KnowledgeIntro";
 export const metadata: Metadata = { title: "Knowledge" };
 export default function NewSessionPage() {
-  return <PageShell title="Knowledge"><Suspense fallback={<p>Loading…</p>}><MaterialGate /></Suspense></PageShell>;
+  return <PageShell><Suspense fallback={<p>Opening Knowledge…</p>}><MaterialGate /></Suspense></PageShell>;
 }
 async function MaterialGate() {
   const profile = await getProfile();
   if (!profile) redirect("/onboard");
   const framework = await getLiveFramework();
-  return <div className="grid gap-5">
-    <p className="text-sm">{profile.learnerName ? `${profile.learnerName}, explore` : "Explore"} new ways to connect and grow with your teen.</p>
-    <form action={useSample} className="grid gap-5">
-      <Button size="lg" type="submit" data-step="start-practice" disabled={!framework.snapshot} className="w-full"><span data-step="use-sample">Start Practice →</span></Button>
+  return <form action={useSample} className="grid gap-5">
+      <KnowledgeIntro name={profile.learnerName}><Button size="lg" type="submit" data-step="start-practice" disabled={!framework.snapshot}><span data-step="use-sample">Start Practice →</span></Button></KnowledgeIntro>
       <FrameworkGuide framework={framework} />
       <StrategyLearning strategies={framework.snapshot?.strategies ?? []} />
-      <Button size="lg" type="submit" disabled={!framework.snapshot} className="w-full">Start Practice →</Button>
-    </form>
-  </div>;
+      <footer className="knowledge-end"><div><h2>Make it your own.</h2><p className="text-sm text-ink-muted">Take one idea into your next conversation.</p></div><Button size="lg" type="submit" disabled={!framework.snapshot}>Start Practice →</Button></footer>
+    </form>;
 }

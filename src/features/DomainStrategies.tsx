@@ -24,7 +24,7 @@ export function DomainStrategies({ strategies, label, initialFocus, selectable =
     {!domain ? <p className="mt-3 text-xs text-ink-muted">Open a domain to explore its strategies.</p> : <div className="mt-4 grid gap-3">
       <h3 className="text-sm font-bold">{domain}</h3>
       {domainIntroductions[domain] && <p className="text-sm leading-relaxed">{domainIntroductions[domain]}</p>}
-      {visible.map(strategy => <div key={strategy.id} className="rounded-control border border-line p-3">
+      {visible.map(strategy => <div key={strategy.id} className="strategy-row border border-line">
         <button type="button" className="flex w-full items-center justify-between gap-3 text-left text-sm font-semibold text-accent" aria-expanded={expanded === strategy.id} onClick={() => { setFocus(strategy.id); setExpanded(current => current === strategy.id ? null : strategy.id); }}>
           {strategy.title}<svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" className={`shrink-0 transition-transform ${expanded === strategy.id ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2"><path d="m5 7 5 5 5-5" /></svg>
         </button>

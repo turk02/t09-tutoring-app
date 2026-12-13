@@ -12,6 +12,7 @@ import { savedFeedback } from "./response-feedback";
 import { FRAMEWORK_URL } from "./framework";
 import { isUsableScenario, practiceSetId } from "./practice-validation";
 import { useConversationSpeech } from "./useConversationSpeech";
+import { ConversationScene } from "./ConversationScene";
 
 function Finish({ children, disabled }: { children: ReactNode; disabled: boolean }) {
   const { pending } = useFormStatus();
@@ -129,13 +130,14 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
     <input type="hidden" name="practice_set" value={practiceSetId(questions)} />
     <input type="hidden" name="practice_hints" value={noHints ? "off" : "on"} />
     <input type="hidden" name="current_ai_consent" value={consent ? "yes" : "no"} />
-    <Card>
-      <h1 className="mb-3 font-display text-lg font-extrabold">{parentName ? `${parentName}, how` : "How"} would you like to practice?</h1>
+    <Card className={`practice-settings ${started ? "is-active" : ""}`}>
+      <h1 className="mb-3 font-display text-lg font-extrabold">{started ? "Your practice" : parentName ? `${parentName}, make room for a conversation.` : "Make room for a conversation."}</h1>
       {started && <Button variant="quiet" disabled={busy} className="mb-3" onClick={() => { speech.stop(); setConfirmRestart(true); }}>Restart Practice</Button>}
       {started && confirmRestart && <div role="alert" className="mb-4 rounded-control border border-line p-3 text-sm">
         <p>Restart this round? Its responses will be cleared. Earlier completed rounds and reflections stay saved.</p>
         <div className="mt-3 flex flex-wrap gap-2"><Button disabled={busy} onClick={() => void restart()}>Restart This Round</Button><Button variant="quiet" onClick={() => setConfirmRestart(false)}>Keep Practicing</Button></div>
       </div>}
+      <details open={!started} className="mode-disclosure"><summary>{started ? "Change how you practice" : "Choose what feels comfortable"}</summary>
       <div className="practice-mode" role="group" aria-label="Practice choices">
         {choices.map(choice => <button key={choice.id} type="button" aria-pressed={entry === choice.id} disabled={busy || (started && choice.id === "custom")} onClick={() => selectChoice(choice.id)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={choice.icon} /></svg>
@@ -143,6 +145,7 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
         </button>)}
       </div>
       <p className="mt-3 text-xs text-ink-muted">Speak or type in your own words. You can switch without losing your scenario or response.</p>
+      </details>
       {externalAI && <label className="mt-4 flex items-start gap-2 text-xs leading-relaxed">
         <input type="checkbox" checked={consent} disabled={busy} onChange={e => void changeConsent(e.target.checked)} className="mt-1" />
         <span>Allow the AI coach to use this round’s scenario and responses for feedback, guidance and a reflection. Leave out identifying details. You can practice without it.</span>
@@ -175,12 +178,10 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
         <p className="mb-4 text-sm">Choose a fresh framework set to continue.</p>
         <Button disabled={busy} onClick={() => void begin(true)}>Use framework scenarios →</Button>
       </Card> : <>
-        <div className="flex items-center justify-between text-xs text-ink-muted"><span>Conversation {index + 1} of {questions.length}</span><span className="domain-chip">{custom ? "Your scenario" : "Practice"}</span></div>
+        <div className="conversation-counter"><span className="eyebrow">Your conversation</span><span>{index + 1} of {questions.length}</span></div>
         <progress className="scenario-progress" aria-label="Conversation progress" value={index + 1} max={questions.length}>{index + 1} of {questions.length}</progress>
-        <Card>
-          <p className="mb-3 text-xs font-bold tracking-wide text-accent">{custom ? "YOUR SITUATION" : "THE SITUATION"}</p>
-          <p data-scenario-prompt className="whitespace-pre-wrap text-sm leading-relaxed">{situation}</p>
-          <p data-practice-prompt className="mt-4 text-sm font-semibold leading-relaxed">{prompt}</p>
+        <Card className="scene-card">
+          <ConversationScene situation={situation} prompt={prompt} />
           {mode === "voice" && <div className="my-4 grid gap-2">
             <Button variant="secondary" onClick={() => speech.speaking ? speech.stop() : speech.speak(situation, prompt)}>{speech.speaking ? "Stop reading" : "Read scenario aloud"}</Button>
             <Button variant="secondary" disabled={busy || checked[q.id]} onClick={() => speech.listen(answer, setResponse)}>{speech.listening ? "Stop listening" : "Speak a response"}</Button>
@@ -192,8 +193,8 @@ export function PracticeExperience({ sessionId, initialQuestions, initialAnswers
           {mode === "voice" && <p className="mt-2 text-xs text-ink-muted">Your words appear here as you speak. Review or edit them here, or choose Read and Type to continue.</p>}
           {!checked[q.id] && <Button className="mt-4 w-full" disabled={!answer.trim() || busy} onClick={() => void checkResponse()}>{busy ? "Reviewing your words…" : "Submit Response →"}</Button>}
         </Card>
-        {checked[q.id] && <section className="rounded-card border border-accent bg-accent-soft p-4 text-sm" aria-live="polite">
-          <h2 className="font-bold">A Moment to Notice</h2>
+        {checked[q.id] && <section className="notice-panel" aria-live="polite">
+          <p className="eyebrow">Pause &amp; reflect</p><h2>A Moment to Notice</h2>
           {feedback ? <div data-feedback-provider={feedback.provider} className="mt-3 grid gap-3">
             {"text" in feedback ? <>
               <p className="whitespace-pre-wrap leading-relaxed">{feedback.text}</p>

@@ -4,14 +4,14 @@ import { Button, Card, PageShell, TextField } from "@/components/ui";
 import { mission } from "@mission";
 import { getProfile } from "@/lib/store";
 import { saveOnboarding } from "./actions";
+import { EverydayIllustration } from "@/features/EverydayIllustration";
 export const metadata: Metadata = { title: "Get to know me" };
 export default function OnboardPage() {
-  return <PageShell><Card><h1 className="mb-5 font-display text-lg font-extrabold">Tell us about yourself</h1><Suspense fallback={<p>Loading…</p>}><OnboardForm /></Suspense></Card></PageShell>;
+  return <PageShell><div className="welcome-layout"><section className="welcome-story"><p className="eyebrow">Small moments. Lasting connection.</p><h1>There’s a conversation<br className="desktop-break" /> worth having.</h1><p className="editorial-intro">Connect and grow with your teen.</p><p className="welcome-description">Practice listening, holding clear expectations, and helping your teen find their way. Start with the everyday moments.</p><Button type="submit" form="onboard-profile" size="lg" className="mt-6">Start Practice →</Button><EverydayIllustration /></section><Card className="welcome-form"><h2 className="mb-2 font-display text-2xl">Make yourself at home.</h2><p className="mb-6 text-sm text-ink-muted">A little about you, if you’d like.</p><Suspense fallback={<p>Loading…</p>}><OnboardForm /></Suspense></Card></div></PageShell>;
 }
 async function OnboardForm() {
   const profile = await getProfile();
-  return <form action={saveOnboarding} autoComplete="off" className="grid gap-5">
-    <p className="rounded-control bg-surface-muted p-3 text-sm text-accent">Connect and grow with your teen.</p>
+  return <form id="onboard-profile" action={saveOnboarding} autoComplete="off" className="grid gap-5">
     <TextField label="Your name" name="name" maxLength={40} defaultValue="" autoComplete="off" />
     <input type="hidden" name="persona" value={profile?.persona ?? mission.learner.persona} />
     <input type="hidden" name="topic" value={profile?.topic ?? mission.topic} />
@@ -26,6 +26,7 @@ async function OnboardForm() {
       </label>)}
     </div></fieldset>
     <p className="text-center text-xs text-ink-muted">Every conversation is a chance to connect.</p>
-    <Button type="submit" size="lg" data-step="save-profile">Save &amp; Continue →</Button>
+    <Button type="submit" size="lg" variant="secondary" data-step="save-profile">Save &amp; Continue →</Button>
+    <p className="text-center text-xs text-ink-muted">First, a little Knowledge. Then, a conversation.</p>
   </form>;
 }

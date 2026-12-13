@@ -68,7 +68,7 @@ results, and page bytes in a random namespace, then deletes only that test data.
    Switching between voice and text preserves the situation, current prompt, and draft.
 5. Request **Suggest Next Step** without advancing. **Restart Practice** resets only
    the unfinished round; previous completed rounds/reflections stay saved.
-6. Results shows only the selected completed round, without a history feed or grades. Its saved
+6. Results shows only the selected completed round as a journal entry, without a reflection feed or grades. Recent-round links, newest first, let parents revisit earlier entries. Its saved
    reflection has an editable **Email Reflection to Myself** draft: its body contains
    only that selected reflection, never the full transcript. You choose the recipient
    and explicitly send from your email app. Practice Again preserves earlier rounds.
@@ -129,7 +129,7 @@ JSON shape. The entered name is redacted before sending. Feedback discusses how 
 might land and offers gentle practical advice in natural prose. The model is the existing
 Groq-hosted LLM, not Devin's internal model or a browser-native model. Suggested next steps
 continue using framework context. The first saved generated reflection remains immutable;
-older rounds are retained in storage but not listed on Results. Personal notes and
+older rounds remain in storage and appear only as dated, numbered links on Results, never as a feed of past reflections. Personal notes and
 selected-reflection email drafts remain available for the displayed round.
 
 Keep `AI_PROVIDER=mock`: the locked kit grading endpoints are separate from the new
