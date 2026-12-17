@@ -108,8 +108,11 @@ After a completed round, **Want ideas for next time?** offers an optional
 **Ask for AI suggestions** action and a follow-up question. Fresh opt-in is
 required even if practice coaching was allowed. Only the selected round's scene,
 responses and optional question are sent; the current profile name is redacted.
-Suggestions are saved separately from reflections, and the same question reuses
-the saved answer. A provider failure preserves the round and earlier suggestions.
+The latest suggestion and question are saved separately from reflections. An
+unchanged question reuses that answer; a new question replaces it rather than
+creating a chat history. A provider failure preserves the round and the last
+saved suggestion. Suggestions must preserve stated limits and must not invent
+previously agreed consequences.
 No-key mode reports unavailable suggestions, never a simulated AI answer. As with
 other coaching, use fictional details in this shared, no-account workspace.
 

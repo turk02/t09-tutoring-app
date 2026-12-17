@@ -37,6 +37,9 @@ test("post-practice suggestions require fresh opt-in, use only the selected roun
       assert.equal(url, "https://api.groq.com/openai/v1/chat/completions");
       const request = JSON.parse(String(init?.body));
       assert.match(request.messages[0].content, /optional next steps/);
+      assert.match(request.messages[0].content, /a check-in text does not authorize staying out later/);
+      assert.match(request.messages[0].content, /Do not refer to an agreed consequence unless/);
+      assert.match(request.messages[0].content, /at most one short future wording example/);
       const input = JSON.parse(request.messages[1].content);
       assert.equal(input.conversation.length, 1);
       assert.equal(input.conversation[0].response, "I hear you. Our curfew still stands.");
