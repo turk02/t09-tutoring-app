@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Suspense, type ReactNode } from "react";
 import { Navigation } from "@/features/Navigation";
 
@@ -8,8 +9,8 @@ export function PageShell({ title, intro, actions, children }: { title?: ReactNo
     <header className="app-bar"><div className="app-frame">
       <div className="flex items-center justify-between gap-3">
         <Link href="/onboard" className="app-name flex items-center gap-2">
-          <svg width="34" height="38" viewBox="0 0 36 38" fill="none" className="shrink-0" aria-hidden="true"><path d="M4 3h24v21H13l-9 7V3Z" fill="#9b4935"/><path d="M12 11h20v24l-8-6H12V11Z" fill="#f2daca" stroke="#faf6ee" strokeWidth="2"/><path d="M17 17h10M17 22h7" stroke="#9b4935" strokeWidth="1.5" strokeLinecap="round"/></svg>
-          <span>Speaking Teen<small>A Parent’s Guide</small></span>
+          <span className="brand-artwork" aria-hidden="true"><Image src="/icon.svg" width={1080} height={1080} alt="" unoptimized loading="eager" /></span>
+          <span>Teen Speak<small>A Parent’s Guide</small></span>
         </Link>{actions}
       </div>
       <Suspense><Navigation /></Suspense>

@@ -39,7 +39,9 @@ input[type=checkbox] { width: 19px; height: 19px; flex-shrink: 0; }
 .app-frame { width: min(100%, 1120px); margin-inline: auto; padding-inline: 40px; }
 .app-bar { padding-block: 27px; border-bottom: 1px solid var(--line); }
 .app-bar > .app-frame { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.app-name { color: var(--ink); font-family: var(--font-heading), Georgia, serif; font-size: 24px; line-height: 1.05; letter-spacing: -.04em; }
+.app-name { color: var(--slate-navy); font-family: var(--font-heading), Georgia, serif; font-size: 24px; line-height: 1.05; letter-spacing: -.04em; }
+.brand-artwork { display: block; flex-shrink: 0; width: 96px; height: 96px; padding: 12px; }
+.brand-artwork img { display: block; width: 100%; height: auto; }
 .app-name small { display: block; font-family: var(--font-body), sans-serif; font-size: 10px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; margin-top: 6px; }
 .step-nav { display: flex; gap: 6px; }
 .step-pill { min-height: 44px; padding: 10px 16px; border-bottom: 2px solid transparent; color: var(--ink-muted); font-size: 13px; }
@@ -54,7 +56,7 @@ input[type=checkbox] { width: 19px; height: 19px; flex-shrink: 0; }
 .btn-primary { background: var(--brand); border: 1px solid var(--brand); color: var(--brand-ink); }
 .btn-primary:hover { background: var(--night-ink); }
 .btn.border { border-color: var(--slate-navy); }
-input:not([type=hidden]), textarea, select { border-color: var(--steel-blue); }
+input:not([type=hidden]), textarea, select { border-color: var(--slate-navy); }
 .field-label { color: var(--ink); font-size: 14px; font-weight: 600; }
 .card { border: none; box-shadow: none; }
 .card > header h2 { font-size: 27px; font-weight: 500; }
@@ -88,7 +90,7 @@ input:not([type=hidden]), textarea, select { border-color: var(--steel-blue); }
 .scene-setup { max-width: 700px; margin-top: 16px; font-size: 15px; line-height: 1.8; color: var(--ink-muted); white-space: pre-wrap; }
 .teen-opening { font-size: clamp(29px, 3.5vw, 43px); line-height: 1.3; margin-block: 26px; max-width: 850px; color: var(--slate-navy); }
 .scene-invitation { color: var(--ink-muted); font-size: 14px; margin-top: 12px; }
-.scene-card textarea { background: var(--surface); border-color: var(--steel-blue); min-height: 145px; }
+.scene-card textarea { background: var(--surface); border-color: var(--slate-navy); min-height: 145px; }
 .notice-panel { background: var(--blue-wash); color: var(--ink); border: 1px solid var(--light-gray); border-radius: 24px; padding: 32px 48px; font-size: 15px; line-height: 1.85; }
 .notice-panel h2 { font-size: 34px; color: var(--slate-navy); margin-top: 4px; }
 .notice-panel .eyebrow { color: var(--slate-navy); }
@@ -135,6 +137,7 @@ input:not([type=hidden]), textarea, select { border-color: var(--steel-blue); }
   .app-frame { padding-inline: 24px; }
   .app-bar { padding-block: 18px; }
   .app-name { font-size: 23px; }
+  .brand-artwork { width: 72px; height: 72px; padding: 9px; }
   .step-nav { display: none; }
   .app-main { padding-top: 25px; padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
   .app-footer { display: block; position: fixed; bottom: 0; width: 100%; background: var(--white); border-top: 1px solid var(--line); z-index: 20; padding-bottom: env(safe-area-inset-bottom); }

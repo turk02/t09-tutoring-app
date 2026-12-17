@@ -1,4 +1,4 @@
-# Speaking Teen: A Parent’s Guide
+# Teen Speak: A Parent’s Guide
 
 A four-screen practice app for parents of teenagers, deepening connection while
 developing values, virtues, and life skills through everyday and difficult conversations. It uses Anthony’s
@@ -152,6 +152,17 @@ email payloads, and newest-first round preservation):
 ```sh
 node --conditions=react-server --import=tsx --test src/features/*.test.ts
 ```
+
+## Brand artwork
+`src/app/icon.svg` is the original approved **Teen Speak Two Voices (Option 03)**
+[circular SVG](https://drive.google.com/file/d/1Q6npJTJL7j-HfS0yNbXc1_rtCFxl4Ukd/view),
+downloaded from the [brand guide](https://docs.google.com/document/d/1gGKCejDhGsfrqEJ4QIKN1SnhvItcBCwMfgV8mI_bZTM/edit).
+Its SHA-256 is `323ed74736e60de4d8f18bc4227dcffc8e66cdb865b589c47b08530deb7949a6`.
+The header and favicon share these unchanged bytes: no crop, redraw, recoloring or
+separate CG extraction. No dedicated compact export was supplied. The header adds
+clear space exceeding the infinity capsule's height and readable adjacent text on
+small screens. Keep the original Deep Blue G and white C intact. Existing app fonts
+are intentionally preserved rather than replaced with the guide's typefaces.
 
 ## Structure and checks
 Four stages stay in order: `/onboard` → `/sessions/new` and
