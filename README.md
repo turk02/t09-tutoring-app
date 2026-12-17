@@ -104,6 +104,15 @@ credentials authorized to read it; these use the read-only Docs API instead. Aut
 user OAuth credentials are supported as well as service accounts. Secrets remain server-side.
 If the Doc is made private without credentials, only a previously verified cache can be used.
 
+After a completed round, **Want ideas for next time?** offers an optional
+**Ask for AI suggestions** action and a follow-up question. Fresh opt-in is
+required even if practice coaching was allowed. Only the selected round's scene,
+responses and optional question are sent; the current profile name is redacted.
+Suggestions are saved separately from reflections, and the same question reuses
+the saved answer. A provider failure preserves the round and earlier suggestions.
+No-key mode reports unavailable suggestions, never a simulated AI answer. As with
+other coaching, use fictional details in this shared, no-account workspace.
+
 Set server-only `GROQ_API_KEY` for Groq's OpenAI-compatible API. Groq is preferred
 over OpenAI when both keys exist. The default model is `openai/gpt-oss-20b` hosted
 by Groq (not OpenAI billing). Feedback/reflections use natural prose; framework next-step

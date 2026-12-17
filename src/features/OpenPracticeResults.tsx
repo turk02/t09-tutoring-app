@@ -7,6 +7,7 @@ import { SavedRoundReflection } from "./SavedRoundReflection";
 import { completedRoundTime } from "./round-history";
 import { Suspense } from "react";
 import { RecentRounds } from "./RecentRounds";
+import { AfterPracticeSuggestions } from "./AfterPracticeSuggestions";
 
 export function OpenPracticeResults({ session, externalAI }: { session: Session; externalAI: boolean }) {
   const round = session;
@@ -27,6 +28,7 @@ export function OpenPracticeResults({ session, externalAI }: { session: Session;
         </div>)}
       </details>
     </section>
+    <AfterPracticeSuggestions key={round.id} sessionId={round.id} externalAI={externalAI} initialText={round.answers.__ai_suggestions} initialProvider={round.answers.__suggestions_provider} initialQuestion={round.answers.__suggestions_question} />
     <Reflection sessionId={session.id} initialValue={session.answers.__reflection ?? ""} />
     <div className="grid gap-2"><form action={tryNewSet.bind(null, session.id, false)}><Button type="submit" size="lg" className="w-full">Practice Again ↻</Button></form><ButtonLink href="/sessions/new" variant="quiet">Explore Knowledge</ButtonLink></div>
   </div><Suspense fallback={<aside className="journal-sidebar"><h2>Recent rounds</h2><p>Opening your journal…</p></aside>}><RecentRounds selectedId={session.id} /></Suspense></div></PageShell>;
