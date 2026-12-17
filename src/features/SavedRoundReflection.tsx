@@ -16,7 +16,7 @@ export function SavedRoundReflection({ sessionId, initialText, personalReflectio
   const [pending, startTransition] = useTransition();
   const [emailOpen, setEmailOpen] = useState(false);
   const [recipient, setRecipient] = useState("");
-  const [subject, setSubject] = useState("My Speaking Teen reflection");
+  const [subject, setSubject] = useState("My Teen Speak reflection");
   const [body, setBody] = useState("");
   const selectedReflection = text || personalReflection;
   let mailto = "";
@@ -43,7 +43,7 @@ export function SavedRoundReflection({ sessionId, initialText, personalReflectio
     </>}
     {personalReflection && <details className="text-sm"><summary className="cursor-pointer font-semibold">Your saved personal reflection</summary><p className="mt-2 whitespace-pre-wrap">{personalReflection}</p></details>}
     {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-    <Button variant="secondary" disabled={!selectedReflection} onClick={() => { setBody(selectedReflection); setRecipient(""); setSubject("My Speaking Teen reflection"); setEmailOpen(true); }}>Email Reflection to Myself</Button>
+    <Button variant="secondary" disabled={!selectedReflection} onClick={() => { setBody(selectedReflection); setRecipient(""); setSubject("My Teen Speak reflection"); setEmailOpen(true); }}>Email Reflection to Myself</Button>
     {emailOpen && <section role="dialog" aria-label="Email reflection draft" className="grid gap-3 rounded-control border border-line bg-surface-muted p-4">
       <h3 className="text-sm font-bold">Email Reflection to Myself</h3>
       <p className="text-xs text-ink-muted">Only this reflection is included. Edit it and choose a recipient; you send it from your email app.</p>

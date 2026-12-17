@@ -17,9 +17,9 @@ async function MaterialGate() {
   if (!profile) redirect("/onboard");
   const framework = await getLiveFramework();
   return <form action={useSample} className="grid gap-5">
-      <KnowledgeIntro name={profile.learnerName}><Button size="lg" type="submit" data-step="start-practice" disabled={!framework.snapshot}><span data-step="use-sample">Start Practice →</span></Button></KnowledgeIntro>
+      <KnowledgeIntro><Button variant="secondary" size="lg" type="submit" data-step="start-practice" disabled={!framework.snapshot}><span data-step="use-sample">Skip to practice</span></Button></KnowledgeIntro>
       <FrameworkGuide framework={framework} />
       <StrategyLearning strategies={framework.snapshot?.strategies ?? []} />
-      <footer className="knowledge-end"><div><h2>Make it your own.</h2><p className="text-sm text-ink-muted">Take one idea into your next conversation.</p></div><Button size="lg" type="submit" disabled={!framework.snapshot}>Start Practice →</Button></footer>
+      <footer className="knowledge-end"><div><h2>Make it your own.</h2><p className="text-sm text-ink-muted">Take one idea into your next conversation.</p></div><Button size="lg" type="submit" disabled={!framework.snapshot}>Start Practice</Button></footer>
     </form>;
 }

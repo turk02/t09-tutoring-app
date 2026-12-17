@@ -24,7 +24,7 @@ export interface MissionConfig {
 }
 
 export const mission: MissionConfig = {
-  appName: "Speaking Teen: A Parent’s Guide",
+  appName: "Teen Speak: A Parent’s Guide",
   tagline: "Connect and grow with your teen.",
   learner: {
     name: "Sam",
@@ -45,5 +45,5 @@ export const mission: MissionConfig = {
   },
   feedback: { tone: "encouraging" },
   features: ["speaking-teen"],
-  theme: { accent: "#2d6a4f" },
+  theme: { accent: "#2D4059" },
 };

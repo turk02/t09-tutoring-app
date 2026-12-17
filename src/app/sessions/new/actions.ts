@@ -52,7 +52,7 @@ export async function useSample(form: FormData): Promise<never> {
   const { snapshot } = await getLiveFramework();
   if (!snapshot) redirect("/sessions/new");
   const focus = snapshot.strategies.find(s => s.id === form.get("focus"))?.id ?? snapshot.strategies[0].id;
-  const session = await createSession({ kind: "text", title: "Speaking Teen practice", text: snapshot.text });
+  const session = await createSession({ kind: "text", title: "Teen Speak practice", text: snapshot.text });
   await updateSession(session.id, s => ({ ...s, material: { ...s.material, status: "ready", summary: snapshot.title,
     key_ideas: domains.map((domain, i) => ({ id: `k${i + 1}`, title: domain, explanation: snapshot.strategies.filter(s => s.domain === domain).map(s => `${s.title}\n${s.text}`).join("\n\n") })) },
     answers: { __focus: focus, __framework_revision: snapshot.revision } }));

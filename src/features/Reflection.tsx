@@ -12,7 +12,7 @@ export function Reflection({ sessionId, initialValue }: { sessionId: string; ini
     try { const result = await saveReflection(sessionId, text); setState(result.ok ? "saved" : "error"); }
     catch { setState("error"); }
   }
-  return <Card title="A note to yourself">
+  return <Card title="A note to yourself" className="reflection-note">
     <form onSubmit={save} className="grid gap-3">
       <label htmlFor="reflection" className="text-sm font-semibold">What will you try in your next conversation?</label>
       <p id="reflection-prompt" className="text-xs text-ink-muted">Think of one real moment with your teen. Which strategy could help, and what might you say differently?</p>

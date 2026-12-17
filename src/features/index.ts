@@ -6,6 +6,6 @@ import type { Feature } from "./types";
 
 const all: Feature[] = [
   { id: "read-aloud", name: "Read aloud", Practice: ReadAloudButton },
-  { id: "speaking-teen", name: "Speaking Teen reflection", Results: ReflectionFeature },
+  { id: "speaking-teen", name: "Teen Speak reflection", Results: ReflectionFeature },
 ];
 export const features: Feature[] = all.filter(f => mission.features.includes(f.id));

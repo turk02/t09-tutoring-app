@@ -20,10 +20,10 @@ async function Material({ id }: { id: string }) {
   return <PageShell><form action={startFrameworkPractice.bind(null, id)} className="grid gap-5">
     <KnowledgeIntro>
       {session.material.status !== "ready" ? <ReadingMaterial sessionId={id} status={session.material.status} error={session.material.error} /> :
-        <Button size="lg" type="submit" data-step="start-practice" disabled={!framework.snapshot}>{session.answers.__practice_started ? "Resume Practice →" : "Start Practice →"}</Button>}
+        <Button variant="secondary" size="lg" type="submit" data-step="start-practice" disabled={!framework.snapshot}>Skip to practice</Button>}
     </KnowledgeIntro>
     <FrameworkGuide framework={framework} />
     <StrategyLearning strategies={framework.snapshot?.strategies ?? []} initialFocus={session.answers.__focus} />
-    {session.material.status === "ready" && <footer className="knowledge-end"><div><h2>Make it your own.</h2><p className="text-sm text-ink-muted">Take one idea into your next conversation.</p></div><Button size="lg" type="submit" disabled={!framework.snapshot}>Start Practice →</Button></footer>}
+    {session.material.status === "ready" && <footer className="knowledge-end"><div><h2>Make it your own.</h2><p className="text-sm text-ink-muted">Take one idea into your next conversation.</p></div><Button size="lg" type="submit" disabled={!framework.snapshot}>Start Practice</Button></footer>}
   </form></PageShell>;
 }
