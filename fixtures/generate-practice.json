@@ -1,0 +1,9 @@
+{
+  "questions": [
+    { "type": "scenario", "key_idea_id": "k1", "prompt": "Your teen is excited about a new interest. What would you say?", "choices": null, "answer": "Open-ended practice; no model answer.", "explanation": "Use the live framework for guidance.", "hint": "Request current framework guidance." },
+    { "type": "scenario", "key_idea_id": "k2", "prompt": "Your teen disagrees with an expectation at home. What would you say?", "choices": null, "answer": "Open-ended practice; no model answer.", "explanation": "Use the live framework for guidance.", "hint": "Request current framework guidance." },
+    { "type": "scenario", "key_idea_id": "k3", "prompt": "Your teen wants to talk about weekend plans. What would you say?", "choices": null, "answer": "Open-ended practice; no model answer.", "explanation": "Use the live framework for guidance.", "hint": "Request current framework guidance." },
+    { "type": "scenario", "key_idea_id": "k4", "prompt": "You and your teen are frustrated about a misunderstanding. What would you say?", "choices": null, "answer": "Open-ended practice; no model answer.", "explanation": "Use the live framework for guidance.", "hint": "Request current framework guidance." },
+    { "type": "scenario", "key_idea_id": "k5", "prompt": "Your teen tells you about a small success. What would you say?", "choices": null, "answer": "Open-ended practice; no model answer.", "explanation": "Use the live framework for guidance.", "hint": "Request current framework guidance." }
+  ]
+}
